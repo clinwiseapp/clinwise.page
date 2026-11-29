@@ -25,6 +25,10 @@ export function useStats() {
   return useQuery({ queryKey: queryKeys.stats, queryFn: () => MeService.getStats() });
 }
 
+export function useSubscription() {
+  return useQuery({ queryKey: queryKeys.subscription, queryFn: () => MeService.getSubscription() });
+}
+
 export function useBancas() {
   return useQuery({ queryKey: queryKeys.bancas, queryFn: () => CatalogService.getBancas(), staleTime: ONE_DAY });
 }

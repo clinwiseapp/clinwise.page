@@ -59,7 +59,7 @@
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <button onClick="{{ goHome }}" style="font-family: inherit; height: 54px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer;" style-hover="background: #2B373C;">Entrar</button>
-          <button onClick="{{ goHome }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer;">Criar conta</button>
+          <button onClick="{{ goSignup }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer;">Criar conta</button>
         </div>
         <div style="font-size: 13px; line-height: 1.5; color: #8A9599;">Ferramenta de estudo. Peça o consentimento do paciente antes de gravar.</div>
       </div>
@@ -67,31 +67,251 @@
   </div>
 </sc-if>
 
-<sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
-<div style="min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr);">
-
-  <aside style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 28px 16px 20px; display: flex; flex-direction: column; gap: 28px; background: {{ sb.bg }}; color: {{ sb.fg }}; border-right: 1px solid {{ sb.border }};">
-    <div style="display: flex; align-items: center; gap: 10px; padding: 0 10px;">
-      <svg width="28" height="28" viewBox="0 0 100 100" fill="none"><polyline points="22,28 38,74 50,48" stroke="{{ sb.fg }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="50,48 62,74 78,28" stroke="#16BBBC" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
-      <span style="font-size: 19px; font-weight: 800; letter-spacing: -0.03em;">ClinWise</span>
+<sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Criar conta" style="min-height: 100vh; display: flex; flex-wrap: wrap;">
+    <div style="flex: 1 1 320px; background: #10171C; color: #F7F8F7; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <svg width="30" height="30" viewBox="0 0 100 100" fill="none"><polyline points="22,28 38,74 50,48" stroke="#F7F8F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="50,48 62,74 78,28" stroke="#16BBBC" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.03em;">ClinWise</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #16BBBC;">Criar conta</div>
+        <div style="font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">Leva dois minutos.</div>
+        <div style="font-size: 15px; line-height: 1.5; color: #B4BFC4;">Você sai daqui com a banca configurada para a primeira consulta.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <sc-for list="{{ suSteps }}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 10px 0;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; flex: none; box-sizing: border-box; background: {{ s.dotBg }}; border: 1.5px solid {{ s.dotBorder }}; color: {{ s.dotFg }}; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; transition: background 200ms;">{{ s.mark }}</div>
+            <div style="display: flex; flex-direction: column; gap: 1px;">
+              <div style="font-size: 15px; font-weight: 700; color: {{ s.fg }};">{{ s.label }}</div>
+              <div style="font-size: 13px; color: #8A9599;">{{ s.sub }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="flex: 1;"></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8A9599;">Ferramenta de estudo. Peça o consentimento do paciente antes de gravar.</div>
     </div>
-    <button onClick="{{ goNew }}" style="font-family: inherit; height: 46px; border: none; border-radius: 999px; background: #16BBBC; color: #10171C; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;" style-active="transform: scale(0.98);"><span style="width: 9px; height: 9px; border-radius: 50%; background: #10171C;"></span>Nova consulta</button>
-    <nav style="display: flex; flex-direction: column; gap: 2px;">
-      <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
-        <button onClick="{{ n.onClick }}" style="font-family: inherit; height: 42px; padding: 0 12px; border: none; border-radius: 10px; background: {{ n.bg }}; color: {{ n.fg }}; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between; transition: background 160ms;">
-          <span>{{ n.label }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; opacity: 0.6;">{{ n.meta }}</span>
+    <div style="flex: 3 1 520px; padding: 32px 48px 56px; box-sizing: border-box; display: flex; justify-content: center;">
+      <div style="width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 26px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ suBack }}" style="font-family: inherit; background: none; border: none; padding: 8px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Voltar</button>
+          <div style="font-size: 14px; color: #46545A;">Já tem conta? <button onClick="{{ goLogin }}" style="font-family: inherit; border: none; background: none; padding: 0; font-size: 14px; font-weight: 700; color: #007C7D; cursor: pointer;">Entrar</button></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #007C7D;">Passo {{ su.num }} de {{ su.total }}</div>
+          <div style="font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">{{ su.title }}</div>
+          <div style="font-size: 15px; line-height: 1.5; color: #46545A;">{{ su.sub }}</div>
+        </div>
+
+        <sc-if value="{{ su.s1 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <sc-for list="{{ suFields }}" as="f" hint-placeholder-count="5">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="font-size: 14px; font-weight: 700;">{{ f.label }}</div>
+                <div style="display: flex; align-items: center; gap: 10px; height: 52px; border-radius: 14px; border: 1.5px solid {{ f.border }}; background: #FFFFFF; padding: 0 6px 0 16px; box-sizing: border-box; transition: border-color 160ms;">
+                  <sc-if value="{{ f.isPhone }}" hint-placeholder-val="{{ false }}"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #46545A; padding-right: 10px; border-right: 1px solid #DCE0DE;">+55</div></sc-if>
+                  <input type="{{ f.type }}" value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" autoComplete="{{ f.auto }}" inputMode="{{ f.inputMode }}" style="flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 16px; color: #10171C;">
+                  <sc-if value="{{ f.hasToggle }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleShowPw }}" style="font-family: inherit; height: 40px; padding: 0 12px; border: none; background: none; font-size: 14px; font-weight: 700; color: #007C7D; cursor: pointer;">{{ showPwLabel }}</button></sc-if>
+                </div>
+                <sc-if value="{{ f.isPw }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px 18px;">
+                    <sc-for list="{{ f.rules }}" as="r" hint-placeholder-count="3">
+                      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: {{ r.fg }};"><span style="width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; background: {{ r.bg }}; border: 1.5px solid {{ r.border }}; color: #FFFFFF; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center;">{{ r.mark }}</span>{{ r.label }}</div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ f.hasHint }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: {{ f.hintColor }};">{{ f.hint }}</div></sc-if>
+              </div>
+            </sc-for>
+            <div style="font-size: 13px; line-height: 1.5; color: #6B7A80;">Ao criar a conta, você aceita os <a href="/termos" style="font-weight: 600;">Termos de uso</a> e a <a href="/privacidade" style="font-weight: 600;">Política de privacidade</a>.</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ su.s2 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="font-size: 15px; font-weight: 700;">Banca dos sonhos</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <sc-for list="{{ bancas }}" as="b" hint-placeholder-count="8">
+                  <button onClick="{{ b.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ b.border }}; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer;">{{ b.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="font-size: 15px; font-weight: 700;">Padrão de anamnese</div>
+              <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px; max-width: 320px;">
+                <sc-for list="{{ padraoOpts }}" as="p" hint-placeholder-count="2">
+                  <button onClick="{{ p.onClick }}" style="font-family: inherit; flex: 1; height: 40px; border: none; border-radius: 9px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ p.shadow }};">{{ p.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+              <div style="display: flex; flex-direction: column; gap: 2px;"><div style="font-size: 15px; font-weight: 700;">Apagar áudio após análise</div><div style="font-size: 13px; color: #8A9599;">Fica só a anamnese anonimizada. O navegador pede o microfone na primeira gravação.</div></div>
+              <button onClick="{{ toggleDelete }}" style="width: 48px; height: 28px; flex: none; border-radius: 14px; border: none; background: {{ delBg }}; padding: 3px; cursor: pointer; display: flex; justify-content: {{ delJustify }};"><div style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></div></button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ su.s3 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px;">
+              <sc-for list="{{ cycleOpts }}" as="c" hint-placeholder-count="2">
+                <button onClick="{{ c.onClick }}" style="font-family: inherit; flex: 1; height: 40px; border: none; border-radius: 9px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ c.shadow }}; display: flex; align-items: center; justify-content: center; gap: 8px;">{{ c.label }}<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #007C7D;">{{ c.tag }}</span></button>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+              <sc-for list="{{ planCards }}" as="p" hint-placeholder-count="2">
+                <button onClick="{{ p.onClick }}" style="font-family: inherit; text-align: left; cursor: pointer; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: {{ p.bg }}; color: {{ p.fg }}; border: 1px solid {{ p.line }}; box-shadow: {{ p.ring }}; transition: box-shadow 160ms;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;"><div style="font-size: 17px; font-weight: 800;">{{ p.name }}</div><div style="font-size: 13px; color: {{ p.sub }};">{{ p.desc }}</div></div>
+                    <sc-if value="{{ p.badge }}" hint-placeholder-val="{{ false }}"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; background: #009B9E; color: #FFFFFF; white-space: nowrap;">Mais escolhido</div></sc-if>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div style="display: flex; align-items: baseline; gap: 6px;"><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.04em; line-height: 1;">{{ p.price }}</span><span style="font-size: 14px; color: {{ p.sub }};">{{ p.per }}</span></div>
+                    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ p.sub }};">{{ p.note }}</div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 9px; border-top: 1px solid {{ p.divider }}; padding-top: 16px; width: 100%;">
+                    <sc-for list="{{ p.items }}" as="it" hint-placeholder-count="3">
+                      <div style="display: flex; gap: 10px; font-size: 14px; line-height: 1.4;"><span style="color: {{ p.check }}; font-weight: 800;">&#10003;</span><span>{{ it }}</span></div>
+                    </sc-for>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ su.s4 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px;">
+              <sc-for list="{{ cycleOpts }}" as="c" hint-placeholder-count="2">
+                <button onClick="{{ c.onClick }}" style="font-family: inherit; flex: 1; height: 40px; border: none; border-radius: 9px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ c.shadow }}; display: flex; align-items: center; justify-content: center; gap: 8px;">{{ c.label }}<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #007C7D;">{{ c.tag }}</span></button>
+              </sc-for>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;">
+                <div style="display: flex; flex-direction: column; gap: 3px;"><div style="font-size: 15px; font-weight: 700;">Internato &middot; {{ pay.cycleLabel }}</div><div style="font-size: 13px; color: #8A9599;">{{ pay.renewNote }}</div></div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; flex: none;">{{ pay.price }}</div>
+              </div>
+              <div style="height: 1px; background: #EDF0EE;"></div>
+              <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 800;"><span>Total hoje</span><span>{{ pay.total }}</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="font-size: 15px; font-weight: 700;">Forma de pagamento</div>
+              <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px;">
+                <sc-for list="{{ payOpts }}" as="m" hint-placeholder-count="2">
+                  <button onClick="{{ m.onClick }}" style="font-family: inherit; flex: 1; height: 40px; border: none; border-radius: 9px; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ m.shadow }};">{{ m.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{ pay.isCard }}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+                <sc-for list="{{ cardFields }}" as="f" hint-placeholder-count="4">
+                  <label style="grid-column: {{ f.span }}; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700;">{{ f.label }}
+                    <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" inputMode="{{ f.inputMode }}" autoComplete="{{ f.auto }}" style="height: 50px; border-radius: 14px; border: 1.5px solid {{ f.border }}; background: #FFFFFF; padding: 0 16px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #10171C; outline: none; min-width: 0;">
+                  </label>
+                </sc-for>
+              </div>
+              <sc-if value="{{ pay.showErr }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #A43C2F; margin-top: -6px;">Confira os dados do cartão.</div></sc-if>
+            </sc-if>
+            <sc-if value="{{ pay.isPix }}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+                <div style="width: 148px; height: 148px; flex: none; border-radius: 14px; border: 1.5px dashed #C8CFCB; background: #F7F8F7; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8A9599;">QR Code Pix</div>
+                <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px; min-width: 0;">
+                  <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #009B9E;"></span>Aguardando pagamento</div>
+                  <div style="font-size: 13px; line-height: 1.5; color: #46545A;">Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código. {{ pay.pixNote }}</div>
+                  <button onClick="{{ copyPix }}" style="font-family: inherit; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #DCE0DE; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #10171C; cursor: pointer;">{{ pixCopyLabel }}</button>
+                </div>
+              </div>
+            </sc-if>
+            <div style="font-size: 13px; line-height: 1.5; color: #6B7A80;">Pagamento seguro. Cancele quando quiser, sem multa.</div>
+          </div>
+        </sc-if>
+
+        <button onClick="{{ suNext }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: {{ su.ctaBg }}; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 200ms;" style-active="transform: scale(0.98);">{{ su.cta }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isCreating }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Criando a conta" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px; box-sizing: border-box;">
+    <div style="width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 28px;">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
+        {{ spinner }}
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">Criando a sua conta</div>
+          <div style="font-size: 15px; color: #46545A;">Só um instante.</div>
+        </div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; padding: 6px 20px;">
+        <sc-for list="{{ crSteps }}" as="p" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #EDF0EE;">
+            <div style="width: 22px; height: 22px; border-radius: 50%; flex: none; background: {{ p.dotBg }}; border: 2px solid {{ p.dotBorder }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 12px; font-weight: 800; transition: background 240ms;">{{ p.mark }}</div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+              <div style="font-size: 15px; font-weight: 700; color: {{ p.fg }};">{{ p.label }}</div>
+              <div style="font-size: 13px; color: #8A9599;">{{ p.sub }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 100vh; display: grid; grid-template-columns: {{ sbCol }} minmax(0, 1fr); transition: grid-template-columns 220ms cubic-bezier(.2,.7,.2,1);">
+
+  <div style="position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 12px 0 12px 12px; min-width: 0;">
+  <aside style="height: 100%; box-sizing: border-box; padding: 14px 10px; display: flex; flex-direction: column; gap: 18px; overflow: hidden auto; border-radius: 22px; background: {{ sb.bg }}; color: {{ sb.fg }}; border: 1px solid {{ sb.border }};">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 36px; padding: 0 4px 0 8px; flex: none;">
+      <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+        <svg width="22" height="22" viewBox="0 0 100 100" fill="none" style="flex: none;"><polyline points="22,28 38,74 50,48" stroke="{{ sb.fg }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="50,48 62,74 78,28" stroke="#16BBBC" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}"><span style="font-size: 16px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap;">ClinWise</span></sc-if>
+      </div>
+      <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ toggleSb }}" title="Recolher menu" style="font-family: inherit; width: 28px; height: 28px; flex: none; border: none; border-radius: 8px; background: transparent; color: {{ sb.muted }}; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: {{ sb.hover }};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button>
+      </sc-if>
+    </div>
+    <button onClick="{{ goNew }}" title="Nova consulta" style="font-family: inherit; flex: none; height: 40px; border: none; border-radius: 12px; background: #16BBBC; color: #10171C; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: background 160ms;" style-hover="background: #3CCACB;" style-active="transform: scale(0.97);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}"><span>Nova consulta</span></sc-if>
+    </button>
+    <nav style="display: flex; flex-direction: column; gap: 4px; flex: none;">
+      <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: {{ sb.muted }}; padding: 0 10px 4px;">Menu</div></sc-if>
+      <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
+        <button onClick="{{ n.onClick }}" title="{{ n.label }}" style="font-family: inherit; position: relative; height: 40px; padding: 0 10px; border: none; border-radius: 12px; background: {{ n.bg }}; color: {{ n.fg }}; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; justify-content: {{ sbJustify }}; white-space: nowrap; transition: background 160ms, color 160ms;" style-hover="background: {{ n.hoverBg }};">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ n.iconColor }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="{{ n.icon }}"></path></svg>
+          <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}"><span style="flex: 1; min-width: 0;">{{ n.label }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 1px 7px; border-radius: 999px; background: {{ n.metaBg }};">{{ n.meta }}</span></sc-if>
         </button>
       </sc-for>
     </nav>
     <div style="flex: 1;"></div>
-    <button onClick="{{ goProfile }}" style="font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; text-align: left;">
-      <div style="width: 38px; height: 38px; border-radius: 50%; background: {{ sb.avatarBg }}; color: {{ sb.avatarFg }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex: none;">MS</div>
-      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0;">
-        <div style="font-size: 14px; font-weight: 700;">Marina Souza</div>
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; opacity: 0.6;">{{ banca }} &middot; {{ padrao }}</div>
-      </div>
+    <sc-if value="{{ sbFreeCard }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ goBilling }}" style="font-family: inherit; flex: none; text-align: left; border: none; background: {{ sb.cardBg }}; color: inherit; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; cursor: pointer;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: {{ sb.muted }};">Plano Livre</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px;">{{ usageShort }}</span></div>
+        <div style="height: 4px; border-radius: 2px; background: {{ sb.track }}; overflow: hidden;"><div style="height: 100%; width: {{ usagePct }}; background: #16BBBC; border-radius: 2px;"></div></div>
+        <div style="font-size: 12px; font-weight: 700; color: {{ sb.accent }};">Assinar o Internato &rsaquo;</div>
+      </button>
+    </sc-if>
+    <sc-if value="{{ sbMini }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ toggleSb }}" title="Expandir menu" style="font-family: inherit; flex: none; height: 40px; border: none; border-radius: 12px; background: transparent; color: {{ sb.muted }}; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: {{ sb.hover }};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path><path d="M13 10l2 2-2 2"></path></svg></button>
+    </sc-if>
+    <div style="height: 1px; background: {{ sb.divider }}; flex: none;"></div>
+    <button onClick="{{ goProfile }}" title="Marina Souza" style="font-family: inherit; flex: none; border: none; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: {{ sbJustify }}; gap: 10px; padding: 4px; border-radius: 12px; text-align: left;" style-hover="background: {{ sb.hover }};">
+      <div style="width: 32px; height: 32px; border-radius: 10px; background: {{ sb.avatarBg }}; color: {{ sb.avatarFg }}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex: none;">MS</div>
+      <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1;">
+          <div style="font-size: 13px; font-weight: 700; white-space: nowrap;">Marina Souza</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: {{ sb.muted }}; white-space: nowrap;">{{ banca }} &middot; {{ planShort }}</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ sb.muted }}" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="M9 6l6 6-6 6"></path></svg>
+      </sc-if>
     </button>
   </aside>
+  </div>
 
   <main style="min-width: 0; padding: 36px 48px 64px; box-sizing: border-box;">
   <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px;">
@@ -233,7 +453,7 @@
             <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
               <div style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #46545A;">{{ recDot }}{{ recStatus }}</div>
               <div style="font-family: 'IBM Plex Mono', monospace; font-size: 80px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: {{ timerColor }};">{{ timer }}</div>
-              <div style="font-size: 14px; color: #8A9599;">2 vozes detectadas &middot; médica e paciente</div>
+              <div style="font-size: 14px; color: #8A9599;">Captando o áudio da consulta</div>
             </div>
             {{ wave }}
             <div style="flex: 1;"></div>
@@ -247,17 +467,19 @@
             </div>
           </div>
           <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; max-height: 560px;">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Transcrição ao vivo</div>
-              <div style="font-size: 12px; color: #8A9599;">Nomes e documentos são removidos na análise</div>
-            </div>
-            <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;">
-              <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
-                <div style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; animation: cw-in 300ms ease-out;">
-                  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: {{ l.who }}; padding-top: 4px;">{{ l.speaker }}</div>
-                  <div style="font-size: 15px; line-height: 1.5; color: {{ l.fg }};">{{ l.text }}</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Para uma boa gravação</div>
+            <div style="display: flex; flex-direction: column;">
+              <sc-for list="{{ recTips }}" as="tp" hint-placeholder-count="4">
+                <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDF0EE;">
+                  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #007C7D; width: 18px; padding-top: 2px; flex: none;">{{ tp.n }}</div>
+                  <div style="font-size: 15px; line-height: 1.5; color: #2B373C;">{{ tp.text }}</div>
                 </div>
               </sc-for>
+            </div>
+            <div style="flex: 1;"></div>
+            <div style="background: #F7F8F7; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 14px; font-weight: 700;">A transcrição vem depois</div>
+              <div style="font-size: 14px; line-height: 1.5; color: #46545A;">Ao finalizar, o áudio é transcrito e anonimizado antes de gerar a anamnese e a nota.</div>
             </div>
           </div>
         </div>
@@ -362,6 +584,14 @@
                 </sc-for>
               </div>
             </sc-if>
+            <sc-if value="{{ tabExamLocked }}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border: 1.5px dashed #C8CFCB; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #007C7D;">Plano Internato</div>
+                <div style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em;">Exame físico focado</div>
+                <div style="font-size: 14px; line-height: 1.5; color: #46545A; text-wrap: pretty;">Um roteiro de exame para a queixa, para você marcar o que já fez.</div>
+                <button onClick="{{ goUpgrade }}" style="font-family: inherit; margin-top: 4px; height: 44px; padding: 0 20px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="background: #2B373C;">Assinar o Internato</button>
+              </div>
+            </sc-if>
             <sc-if value="{{ tabExam }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-direction: column; gap: 16px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -392,6 +622,7 @@
 
           <sc-if value="{{ showRail }}" hint-placeholder-val="{{ true }}">
             <div style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; flex: 1 1 320px; max-width: {{ railMax }};">
+            <sc-if value="{{ isPro }}" hint-placeholder-val="{{ true }}">
               <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 22px; padding: 22px; display: flex; align-items: center; gap: 18px;">
                 <div style="position: relative; width: 112px; height: 112px; flex: none;">
                   <svg width="112" height="112" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#EDF0EE" stroke-width="3"></circle><circle cx="18" cy="18" r="15.5" fill="none" stroke="#009B9E" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ scoreDash }}" transform="rotate(-90 18 18)"></circle></svg>
@@ -419,6 +650,15 @@
                   </div>
                 </sc-for>
               </div>
+            </sc-if>
+            <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border: 1.5px dashed #C8CFCB; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #007C7D;">Plano Internato</div>
+                <div style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em;">Med-Score e checklist OSCE</div>
+                <div style="font-size: 14px; line-height: 1.5; color: #46545A; text-wrap: pretty;">Veja a sua nota, os itens que você esqueceu e a pergunta certa para cada um.</div>
+                <button onClick="{{ goUpgrade }}" style="font-family: inherit; margin-top: 4px; height: 44px; padding: 0 20px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="background: #2B373C;">Assinar o Internato</button>
+              </div>
+            </sc-if>
             </div>
           </sc-if>
         </div>
@@ -470,6 +710,15 @@
             <button onClick="{{ b.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ b.border }}; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; transition: background 160ms;">{{ b.label }}</button>
           </sc-for>
         </div>
+        <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border: 1.5px dashed #C8CFCB; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #007C7D;">Plano Internato</div>
+                <div style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em;">Estatísticas da sua banca</div>
+                <div style="font-size: 14px; line-height: 1.5; color: #46545A; text-wrap: pretty;">O que cada banca mais cobra em cada tema, com a pérola de prova e os próximos temas para estudar.</div>
+                <button onClick="{{ goUpgrade }}" style="font-family: inherit; margin-top: 4px; height: 44px; padding: 0 20px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="background: #2B373C;">Assinar o Internato</button>
+              </div>
+        </sc-if>
+        <sc-if value="{{ isPro }}" hint-placeholder-val="{{ true }}">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start;">
           <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 18px;">
             <div style="display: flex; align-items: baseline; justify-content: space-between;">
@@ -500,6 +749,7 @@
             </div>
           </div>
         </div>
+        </sc-if>
       </div>
     </sc-if>
 
@@ -539,18 +789,203 @@
       </div>
     </sc-if>
 
+
+    <sc-if value="{{ isBilling }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Assinatura" style="display: flex; flex-direction: column; gap: 24px; animation: cw-in 240ms ease-out;">
+        <div style="font-size: 34px; font-weight: 800; letter-spacing: -0.03em;">Assinatura</div>
+        <sc-if value="{{ billOk }}" hint-placeholder-val="{{ false }}">
+          <div style="background: oklch(0.95 0.03 195); border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #10171C; animation: cw-in 240ms ease-out;"><span style="width: 22px; height: 22px; border-radius: 50%; background: #009B9E; color: #FFFFFF; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none;">&#10003;</span>Assinatura ativa. Consultas ilimitadas liberadas.</div>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: stretch;">
+          <div style="background: #10171C; color: #F7F8F7; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #16BBBC;">Seu plano</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; background: {{ bill.badgeBg }}; color: {{ bill.badgeFg }};">{{ bill.badge }}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="font-size: 30px; font-weight: 800; letter-spacing: -0.03em;">{{ bill.planName }}</div>
+              <div style="font-size: 15px; color: #DCE0DE;">{{ bill.priceLine }}</div>
+              <div style="font-size: 14px; color: #8A9599;">{{ bill.renewLine }}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: 14px; font-weight: 600;">{{ bill.usageLabel }}</div>
+              <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}"><div style="height: 6px; border-radius: 3px; background: #222E34; overflow: hidden;"><div style="height: 100%; width: {{ usagePct }}; background: #16BBBC; border-radius: 3px;"></div></div></sc-if>
+            </div>
+            <div style="flex: 1;"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goUpgrade }}" style="font-family: inherit; height: 50px; padding: 0 24px; border: none; border-radius: 999px; background: #16BBBC; color: #10171C; font-size: 15px; font-weight: 700; cursor: pointer;">Assinar o Internato</button></sc-if>
+              <sc-if value="{{ bill.canSwitch }}" hint-placeholder-val="{{ false }}"><button onClick="{{ switchAnnual }}" style="font-family: inherit; height: 50px; padding: 0 22px; border: 1px solid #3A464C; border-radius: 999px; background: transparent; color: #F7F8F7; font-size: 15px; font-weight: 700; cursor: pointer;" style-hover="background: #1E272C;">Mudar para anual &middot; economize R$ 120</button></sc-if>
+              <sc-if value="{{ bill.canceled }}" hint-placeholder-val="{{ false }}"><button onClick="{{ reactivate }}" style="font-family: inherit; height: 50px; padding: 0 24px; border: none; border-radius: 999px; background: #16BBBC; color: #10171C; font-size: 15px; font-weight: 700; cursor: pointer;">Reativar assinatura</button></sc-if>
+            </div>
+          </div>
+          <sc-if value="{{ isPro }}" hint-placeholder-val="{{ true }}">
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Forma de pagamento</div>
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 52px; height: 36px; border-radius: 8px; background: #10171C; color: #F7F8F7; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; flex: none;">{{ bill.methodTag }}</div>
+                <div style="display: flex; flex-direction: column; gap: 2px;"><div style="font-size: 15px; font-weight: 700;">{{ bill.method }}</div><div style="font-size: 13px; color: #8A9599;">{{ bill.methodSub }}</div></div>
+              </div>
+              <div style="height: 1px; background: #EDF0EE;"></div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Incluído no Internato</div>
+              <sc-for list="{{ proItems }}" as="it" hint-placeholder-count="5">
+                <div style="display: flex; gap: 10px; font-size: 14px;"><span style="color: #007C7D; font-weight: 800;">&#10003;</span><span>{{ it }}</span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">O Internato libera</div>
+              <sc-for list="{{ proItems }}" as="it" hint-placeholder-count="5">
+                <div style="display: flex; gap: 10px; font-size: 15px;"><span style="color: #007C7D; font-weight: 800;">&#10003;</span><span>{{ it }}</span></div>
+              </sc-for>
+              <div style="font-size: 14px; color: #46545A; padding-top: 6px;">R$ 39/mês ou R$ 29/mês no plano anual.</div>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ isPro }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-size: 19px; font-weight: 700;">Pagamentos</div>
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; overflow: hidden;">
+              <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 110px 80px 80px; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A9599;"><div>Data</div><div>Descrição</div><div>Valor</div><div>Status</div><div style="text-align: right;">Recibo</div></div>
+              <sc-for list="{{ invoices }}" as="iv" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 110px 80px 80px; gap: 16px; align-items: center; padding: 14px 20px; border-bottom: 1px solid #EDF0EE; font-size: 14px;">
+                  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #46545A;">{{ iv.date }}</div>
+                  <div style="font-weight: 600;">{{ iv.desc }}</div>
+                  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">{{ iv.value }}</div>
+                  <div><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 4px 8px; border-radius: 6px; background: oklch(0.95 0.03 195); color: oklch(0.45 0.1 195);">Pago</span></div>
+                  <div style="text-align: right;"><a href="#" style="font-size: 13px; font-weight: 700;">Baixar</a></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ bill.canCancel }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ askCancel }}" style="font-family: inherit; align-self: flex-start; border: none; background: none; padding: 4px 0; font-size: 14px; font-weight: 700; color: #A43C2F; cursor: pointer;">Cancelar assinatura</button>
+          </sc-if>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isUpgrade }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Assinar" style="display: flex; flex-direction: column; gap: 24px; animation: cw-in 240ms ease-out;">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <button onClick="{{ goBilling }}" style="font-family: inherit; align-self: flex-start; background: none; border: none; padding: 4px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Assinatura</button>
+          <div style="font-size: 34px; font-weight: 800; letter-spacing: -0.03em;">Assinar o Internato</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+          <div style="flex: 999 1 420px; max-width: 600px; display: flex; flex-direction: column; gap: 20px;">
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px;">
+              <sc-for list="{{ cycleOpts }}" as="c" hint-placeholder-count="2">
+                <button onClick="{{ c.onClick }}" style="font-family: inherit; flex: 1; height: 40px; border: none; border-radius: 9px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ c.shadow }}; display: flex; align-items: center; justify-content: center; gap: 8px;">{{ c.label }}<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #007C7D;">{{ c.tag }}</span></button>
+              </sc-for>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;">
+                <div style="display: flex; flex-direction: column; gap: 3px;"><div style="font-size: 15px; font-weight: 700;">Internato &middot; {{ pay.cycleLabel }}</div><div style="font-size: 13px; color: #8A9599;">{{ pay.renewNote }}</div></div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; flex: none;">{{ pay.price }}</div>
+              </div>
+              <div style="height: 1px; background: #EDF0EE;"></div>
+              <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 800;"><span>Total hoje</span><span>{{ pay.total }}</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="font-size: 15px; font-weight: 700;">Forma de pagamento</div>
+              <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px;">
+                <sc-for list="{{ payOpts }}" as="m" hint-placeholder-count="2">
+                  <button onClick="{{ m.onClick }}" style="font-family: inherit; flex: 1; height: 40px; border: none; border-radius: 9px; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ m.shadow }};">{{ m.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{ pay.isCard }}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+                <sc-for list="{{ cardFields }}" as="f" hint-placeholder-count="4">
+                  <label style="grid-column: {{ f.span }}; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700;">{{ f.label }}
+                    <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" inputMode="{{ f.inputMode }}" autoComplete="{{ f.auto }}" style="height: 50px; border-radius: 14px; border: 1.5px solid {{ f.border }}; background: #FFFFFF; padding: 0 16px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #10171C; outline: none; min-width: 0;">
+                  </label>
+                </sc-for>
+              </div>
+              <sc-if value="{{ pay.showErr }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #A43C2F; margin-top: -6px;">Confira os dados do cartão.</div></sc-if>
+            </sc-if>
+            <sc-if value="{{ pay.isPix }}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+                <div style="width: 148px; height: 148px; flex: none; border-radius: 14px; border: 1.5px dashed #C8CFCB; background: #F7F8F7; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8A9599;">QR Code Pix</div>
+                <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px; min-width: 0;">
+                  <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #009B9E;"></span>Aguardando pagamento</div>
+                  <div style="font-size: 13px; line-height: 1.5; color: #46545A;">Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código. {{ pay.pixNote }}</div>
+                  <button onClick="{{ copyPix }}" style="font-family: inherit; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #DCE0DE; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #10171C; cursor: pointer;">{{ pixCopyLabel }}</button>
+                </div>
+              </div>
+            </sc-if>
+            <div style="font-size: 13px; line-height: 1.5; color: #6B7A80;">Pagamento seguro. Cancele quando quiser, sem multa.</div>
+          </div>
+            <button onClick="{{ payNow }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;" style-hover="background: #2B373C;">{{ payBtn }}</button>
+          </div>
+          <div style="flex: 1 1 280px; background: #10171C; color: #F7F8F7; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #16BBBC;">O que muda</div>
+            <sc-for list="{{ proItems }}" as="it" hint-placeholder-count="5">
+              <div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.4;"><span style="color: #16BBBC; font-weight: 800;">&#10003;</span><span>{{ it }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
   </div>
   </main>
+  <sc-if value="{{ modal.open }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 20; background: rgba(16,23,28,0.45); display: flex; align-items: center; justify-content: center; padding: 24px; animation: cw-in 200ms ease-out;">
+      <div style="width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {{ modal.eyebrowColor }};">{{ modal.eyebrow }}</div>
+        <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15;">{{ modal.title }}</div>
+        <div style="font-size: 15px; line-height: 1.55; color: #46545A; text-wrap: pretty;">{{ modal.body }}</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px;">
+          <button onClick="{{ modal.primary }}" style="font-family: inherit; height: 52px; border: none; border-radius: 999px; background: {{ modal.primaryBg }}; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer;">{{ modal.primaryLabel }}</button>
+          <button onClick="{{ modal.close }}" style="font-family: inherit; height: 46px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer;">{{ modal.closeLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;sidebar&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Escura&quot;,&quot;Clara&quot;],&quot;default&quot;:&quot;Escura&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;resultLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Score ao lado&quot;,&quot;Score em aba&quot;],&quot;default&quot;:&quot;Score ao lado&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;plano&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Internato&quot;,&quot;Livre&quot;],&quot;default&quot;:&quot;Internato&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;sidebar&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Escura&quot;,&quot;Clara&quot;],&quot;default&quot;:&quot;Escura&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;resultLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Score ao lado&quot;,&quot;Score em aba&quot;],&quot;default&quot;:&quot;Score ao lado&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 class Component extends DCLogic {
   state = {
     screen: (() => { try { return localStorage.getItem('cw-web-screen') || 'home'; } catch (e) { return 'home'; } })(),
     sec: 0, paused: false, proc: 0, up: -1, tab: 'ana', padrao: 'Porto', copied: false,
-    openCheck: {}, openDx: {}, exam: {}, banca: 'USP-SP', spec: 'Clínica médica', filter: 'Todas', query: '', del: true
+    openCheck: {}, openDx: {}, exam: {}, banca: 'USP-SP', spec: 'Clínica médica', filter: 'Todas', query: '', del: true,
+    su: { name: '', email: '', pw: '', confirm: '', phone: '' }, suStep: 1, suErr: false, showPw: false,
+    selPlan: 'pro', cycle: 'annual', pay: 'card', card: { num: '', exp: '', cvc: '', holder: '' }, payErr: false, paying: false, pixCopied: false,
+    sbMini: false, cr: 0, planOverride: null, usage: 2, subCycle: 'monthly', upgraded: false, canceled: false, billOk: false, modal: null
+  };
+  plan() { return this.state.planOverride || ((this.props.plano ?? 'Internato') === 'Livre' ? 'free' : 'pro'); }
+  suValid() {
+    const s = this.state.su, w = s.name.trim().split(/\s+/).filter(Boolean);
+    return {
+      name: w.length >= 2 && w.every(x => x.length >= 2),
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email.trim()),
+      pw: s.pw.length >= 8 && /[A-Za-z]/.test(s.pw) && /\d/.test(s.pw),
+      confirm: s.confirm.length > 0 && s.confirm === s.pw,
+      phone: s.phone.length === 11
+    };
+  }
+  cardValid() {
+    const c = this.state.card, m = parseInt(c.exp.slice(0, 2), 10);
+    return { num: c.num.length === 16, exp: c.exp.length === 4 && m >= 1 && m <= 12, cvc: c.cvc.length >= 3, holder: c.holder.trim().length >= 3 };
+  }
+  payOk() { return this.state.pay === 'pix' || Object.values(this.cardValid()).every(Boolean); }
+  suNext = () => {
+    const st = this.state;
+    if (st.suStep === 1) { if (Object.values(this.suValid()).every(Boolean)) this.setState({ suStep: 2, suErr: false }); else this.setState({ suErr: true }); return; }
+    if (st.suStep === 2) { this.setState({ suStep: 3 }); return; }
+    if (st.suStep === 3) { if (st.selPlan === 'free') this.go('creating'); else this.setState({ suStep: 4 }); return; }
+    if (this.payOk()) this.go('creating'); else this.setState({ payErr: true });
+  };
+  suBack = () => { if (this.state.suStep > 1) this.setState(x => ({ suStep: x.suStep - 1 })); else this.go('login'); };
+  payNow = () => {
+    if (this.state.paying) return;
+    if (!this.payOk()) { this.setState({ payErr: true }); return; }
+    this.setState({ paying: true });
+    setTimeout(() => { this.setState({ paying: false, planOverride: 'pro', subCycle: this.state.cycle, upgraded: true, canceled: false, billOk: true }); this.go('billing'); }, 1200);
   };
   componentDidMount() { this.enter(this.state.screen); }
   componentWillUnmount() { this.clear(); }
@@ -564,14 +999,29 @@ class Component extends DCLogic {
     if (s === 'processing') {
       this.setState({ proc: 0 });
       this.procT = setInterval(() => {
-        if (this.state.proc >= 5) { clearInterval(this.procT); this.go('result'); return; }
+        if (this.state.proc >= 5) { clearInterval(this.procT); if (this.plan() === 'free') this.setState(x => ({ usage: x.usage + 1 })); this.go('result'); return; }
         this.setState(st => ({ proc: st.proc + 1 }));
       }, 850);
     }
     if (s === 'new') this.setState({ up: -1 });
+    if (s === 'signup') this.setState({ suStep: 1, suErr: false, payErr: false });
+    if (s === 'billing' && this.state.screen !== 'upgrade') this.setState({ billOk: false });
+    if (s === 'creating') {
+      this.setState({ cr: 0 });
+      this.procT = setInterval(() => {
+        if (this.state.cr >= 3) {
+          clearInterval(this.procT);
+          const pro = this.state.selPlan === 'pro';
+          this.setState({ planOverride: this.state.selPlan, subCycle: this.state.cycle, upgraded: pro, canceled: false, usage: 0 });
+          this.go('home'); return;
+        }
+        this.setState(x => ({ cr: x.cr + 1 }));
+      }, 700);
+    }
   }
   go = (s) => {
-    this.setState({ screen: s, tab: s === 'result' ? 'ana' : this.state.tab });
+    if ((s === 'recording' || s === 'new') && this.plan() === 'free' && this.state.usage >= 3) { this.setState({ modal: 'paywall' }); return; }
+    this.setState({ screen: s, modal: null, tab: s === 'result' ? 'ana' : this.state.tab });
     try { localStorage.setItem('cw-web-screen', s); } catch (e) {}
     this.enter(s);
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -602,7 +1052,7 @@ class Component extends DCLogic {
     const st = this.state, s = st.screen;
     const dark = (this.props.sidebar ?? 'Escura') === 'Escura';
     const rail = (this.props.resultLayout ?? 'Score ao lado') === 'Score ao lado';
-    const navKey = { recording: 'new', processing: 'new', result: 'history' }[s] || s;
+    const navKey = { recording: 'new', processing: 'new', result: 'history', upgrade: 'billing' }[s] || s;
     const ink = '#10171C';
 
     const porto = [
@@ -654,7 +1104,6 @@ class Component extends DCLogic {
       ['Médica', 'O senhor usa algum remédio? Fuma, bebe?'],
       ['Paciente', 'Tomo ibuprofeno quando dá dor nas costas. Fumo meio maço por dia.']
     ];
-    const shown = Math.min(transcript.length, 1 + Math.floor(st.sec / 3));
     const mm = String(Math.floor(st.sec / 60)).padStart(2, '0'), ss = String(st.sec % 60).padStart(2, '0');
 
     const procData = [['Transcrição', 'Separando médica e paciente'], ['Anonimização', 'Removendo nomes, documentos e endereço'], ['Anamnese', 'Estruturando em Porto e SOAP'], ['Hipóteses', 'Diagnósticos e diferenciais'], ['Med-Score', 'Comparando com o checklist OSCE']];
@@ -687,18 +1136,131 @@ class Component extends DCLogic {
     const tabs = [['ana', 'Anamnese'], ['hip', 'Hipóteses'], ['exam', 'Exame físico']].concat(rail ? [] : [['score', 'Med-Score']]);
     const tab = (!rail || st.tab !== 'score') ? st.tab : 'ana';
 
+    const plan = this.plan(), isFree = plan === 'free', isPro = !isFree;
+    const seg = (on) => ({ bg: on ? '#FFFFFF' : 'transparent', fg: on ? ink : '#46545A', shadow: on ? '0 1px 3px rgba(16,23,28,0.12)' : 'none' });
+    const annual = st.cycle === 'annual';
+    const sv = this.suValid(), su = st.su;
+    const setSu = (k, fn) => (e) => { const v = fn ? fn(e.target.value) : e.target.value; this.setState(x => ({ su: { ...x.su, [k]: v } })); };
+    const fmtPhone = (d) => !d ? '' : d.length <= 2 ? '(' + d : d.length <= 7 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    const pwRules = [['8 caracteres ou mais', su.pw.length >= 8], ['Uma letra', /[A-Za-z]/.test(su.pw)], ['Um número', /\d/.test(su.pw)]];
+    const fieldDefs = [
+      ['name', 'Nome completo', su.name, 'text', 'Nome e sobrenome', 'name', 'text', 'Informe nome e sobrenome.'],
+      ['email', 'E-mail', su.email, 'email', 'voce@faculdade.br', 'email', 'email', 'Digite um e-mail válido.'],
+      ['pw', 'Senha', su.pw, st.showPw ? 'text' : 'password', 'Mínimo de 8 caracteres', 'new-password', 'text', 'A senha ainda não cumpre os requisitos.'],
+      ['confirm', 'Confirmar senha', su.confirm, st.showPw ? 'text' : 'password', 'Repita a senha', 'new-password', 'text', 'As senhas não coincidem.'],
+      ['phone', 'Celular com DDD', fmtPhone(su.phone), 'tel', '(11) 91234-5678', 'tel', 'numeric', 'Digite o DDD e o número, com 11 dígitos.']
+    ];
+    const suFields = fieldDefs.map(([k, label, value, type, placeholder, auto, inputMode, err]) => {
+      const bad = st.suErr && !sv[k], ok = k === 'confirm' && sv.confirm;
+      return { label, value, type, placeholder, auto, inputMode,
+        onChange: setSu(k, k === 'phone' ? (v) => v.replace(/\D/g, '').slice(0, 11) : null),
+        border: bad ? '#A43C2F' : '#DCE0DE', isPhone: k === 'phone', hasToggle: k === 'pw' || k === 'confirm', isPw: k === 'pw',
+        rules: pwRules.map(([l, on]) => ({ label: l, mark: on ? '✓' : '', bg: on ? '#009B9E' : '#FFFFFF', border: on ? '#009B9E' : '#C8CFCB', fg: on ? ink : '#8A9599' })),
+        hasHint: bad || ok, hint: bad ? err : 'As senhas coincidem.', hintColor: bad ? '#A43C2F' : '#007C7D' };
+    });
+    const proSel = st.selPlan === 'pro', totalSteps = proSel ? 4 : 3;
+    const suMeta = [
+      ['Sua conta', 'Nome, e-mail, senha e celular', 'Crie sua conta', 'Você vai usar o e-mail e a senha para entrar no app e na web.'],
+      ['Banca e padrão', 'O que a sua prova cobra', 'Sua banca dos sonhos', 'Cada caso volta com o que essa banca mais cobra sobre o tema.'],
+      ['Plano', 'Livre ou Internato', 'Escolha o seu plano', 'Comece no Livre e assine quando quiser. Sem fidelidade.'],
+      ['Pagamento', 'Cartão ou Pix', 'Pagamento', 'Você só é cobrado ao confirmar.']
+    ].slice(0, totalSteps);
+    const price = annual ? 'R$ 348,00' : 'R$ 39,00';
+    const pay = {
+      cycleLabel: annual ? 'anual' : 'mensal', price: annual ? 'R$ 348/ano' : 'R$ 39/mês',
+      renewNote: annual ? 'Equivale a R$ 29/mês · renova em 28 nov 2027' : 'Renova em 28 dez 2026 · sem fidelidade',
+      total: price, isCard: st.pay === 'card', isPix: st.pay === 'pix', showErr: st.payErr && st.pay === 'card',
+      pixNote: annual ? '' : 'No plano mensal, você recebe um novo código todo mês.'
+    };
+    const cv = this.cardValid(), c = st.card;
+    const setCard = (k, fn) => (e) => { const v = fn(e.target.value); this.setState(x => ({ card: { ...x.card, [k]: v } })); };
+    const digits = (n) => (v) => v.replace(/\D/g, '').slice(0, n);
+    const cardFields = [
+      ['num', 'Número do cartão', c.num.replace(/(\d{4})(?=\d)/g, '$1 '), '0000 0000 0000 0000', 'numeric', 'cc-number', '1 / -1', digits(16)],
+      ['exp', 'Validade', c.exp.length > 2 ? c.exp.slice(0, 2) + '/' + c.exp.slice(2) : c.exp, 'MM/AA', 'numeric', 'cc-exp', 'auto', digits(4)],
+      ['cvc', 'CVV', c.cvc, '123', 'numeric', 'cc-csc', 'auto', digits(4)],
+      ['holder', 'Nome impresso no cartão', c.holder, 'Como está no cartão', 'text', 'cc-name', '1 / -1', (v) => v.toUpperCase().slice(0, 40)]
+    ].map(([k, label, value, placeholder, inputMode, auto, span, fn]) => ({ label, value, placeholder, inputMode, auto, span,
+      onChange: setCard(k, fn), border: st.payErr && st.pay === 'card' && !cv[k] ? '#A43C2F' : '#DCE0DE' }));
+    const proItems = ['Consultas ilimitadas', 'Med-Score com checklist OSCE', 'Estatísticas da sua banca dos sonhos', 'Exame físico focado sugerido', 'Histórico de evolução por especialidade'];
+    const freeItems = ['3 consultas por mês', 'Anamnese em Porto ou SOAP', 'Hipótese diagnóstica principal'];
+    const last4 = c.num.length >= 4 ? c.num.slice(-4) : '4242';
+    const subAnnual = st.subCycle === 'annual';
+    const renew = st.upgraded ? (subAnnual ? '28 nov 2027' : '28 dez 2026') : '14 dez 2026';
+    const invoices = st.upgraded
+      ? [{ date: '28 nov 2026', desc: 'Internato · ' + (subAnnual ? 'anual' : 'mensal'), value: subAnnual ? 'R$ 348,00' : 'R$ 39,00' }]
+      : ['14 nov 2026', '14 out 2026', '14 set 2026', '14 ago 2026'].map(date => ({ date, desc: 'Internato · mensal', value: 'R$ 39,00' }));
+    const bill = isFree ? {
+      planName: 'Livre', badge: 'Grátis', badgeBg: '#222E34', badgeFg: '#DCE0DE', priceLine: 'R$ 0 · para sempre',
+      renewLine: 'As consultas renovam em 1º de dezembro.', usageLabel: `${st.usage} de 3 consultas usadas em novembro`,
+      canSwitch: false, canceled: false, canCancel: false
+    } : {
+      planName: 'Internato', badge: st.canceled ? 'Cancelada' : 'Ativa', badgeBg: st.canceled ? 'oklch(0.95 0.04 45)' : '#009B9E', badgeFg: st.canceled ? 'oklch(0.48 0.14 45)' : '#FFFFFF',
+      priceLine: subAnnual ? 'R$ 348 por ano · equivale a R$ 29/mês' : 'R$ 39 por mês',
+      renewLine: st.canceled ? `Acesso até ${renew}. Depois disso, você volta para o Livre.` : (subAnnual && !st.upgraded ? `Muda para anual em ${renew}.` : `Próxima cobrança em ${renew}.`),
+      usageLabel: 'Consultas ilimitadas · 9 em novembro',
+      canSwitch: !subAnnual && !st.canceled, canceled: st.canceled, canCancel: !st.canceled,
+      methodTag: st.upgraded && st.pay === 'pix' ? 'PIX' : 'VISA',
+      method: st.upgraded && st.pay === 'pix' ? 'Pix' : 'Cartão •••• ' + last4,
+      methodSub: st.upgraded && st.pay === 'pix' ? 'Código enviado por e-mail a cada cobrança' : 'Vence em 08/29'
+    };
+    const modals = {
+      paywall: { eyebrow: 'Plano Livre', eyebrowColor: '#007C7D', title: 'Você usou as 3 consultas do mês', body: 'Elas voltam em 1º de dezembro. Com o Internato, as consultas são ilimitadas e o resultado vem com Med-Score, checklist OSCE e exame físico.',
+        primaryLabel: 'Assinar o Internato', primaryBg: ink, primary: () => this.go('upgrade'), closeLabel: 'Agora não' },
+      cancel: { eyebrow: 'Cancelar assinatura', eyebrowColor: '#A43C2F', title: 'Cancelar o Internato?', body: `Você mantém o acesso até ${renew}. Depois disso, volta para o Livre, com 3 consultas por mês. Seu histórico continua salvo.`,
+        primaryLabel: 'Cancelar assinatura', primaryBg: '#A43C2F', primary: () => this.setState({ canceled: true, modal: null }), closeLabel: 'Manter assinatura' }
+    };
+    const m = st.modal ? modals[st.modal] : null;
     return {
-      isLogin: s === 'login', isApp: s !== 'login',
+      isSignup: s === 'signup', isCreating: s === 'creating', isBilling: s === 'billing', isUpgrade: s === 'upgrade',
+      isFree, isPro, planShort: isFree ? 'Livre' : 'Internato',
+      usageLabel: `${st.usage} de 3 consultas este mês`, usagePct: Math.min(100, st.usage / 3 * 100) + '%',
+      goSignup: () => this.go('signup'), goBilling: () => this.go('billing'), goUpgrade: () => this.go('upgrade'),
+      su: { num: st.suStep, total: totalSteps, title: suMeta[st.suStep - 1][2], sub: suMeta[st.suStep - 1][3],
+        s1: st.suStep === 1, s2: st.suStep === 2, s3: st.suStep === 3, s4: st.suStep === 4,
+        cta: st.suStep === 1 ? 'Continuar' : st.suStep === 2 ? 'Continuar com ' + st.banca : st.suStep === 3 ? (proSel ? 'Continuar para o pagamento' : 'Criar conta no Livre') : (st.pay === 'pix' ? 'Já paguei' : 'Assinar por ' + (annual ? 'R$ 348/ano' : 'R$ 39/mês')),
+        ctaBg: st.suStep === 1 && !Object.values(sv).every(Boolean) ? '#8A9599' : ink },
+      suSteps: suMeta.map(([label, sub], i) => { const n = i + 1, done = n < st.suStep, cur = n === st.suStep;
+        return { label, sub, mark: done ? '✓' : String(n), dotBg: done ? '#16BBBC' : 'transparent', dotBorder: done ? '#16BBBC' : (cur ? '#F7F8F7' : '#3A464C'), dotFg: done ? ink : (cur ? '#F7F8F7' : '#8A9599'), fg: cur || done ? '#F7F8F7' : '#8A9599' }; }),
+      suFields, suNext: this.suNext, suBack: this.suBack,
+      toggleShowPw: () => this.setState(x => ({ showPw: !x.showPw })), showPwLabel: st.showPw ? 'Ocultar' : 'Mostrar',
+      cycleOpts: [['monthly', 'Mensal', ''], ['annual', 'Anual', '−25%']].map(([k, label, tag]) => ({ label, tag, ...seg(st.cycle === k), onClick: () => this.setState({ cycle: k }) })),
+      planCards: [
+        { k: 'free', name: 'Livre', desc: 'Para conhecer a ClinWise.', price: 'R$ 0', per: 'para sempre', note: 'Sem cartão', items: freeItems, badge: false,
+          bg: '#FFFFFF', fg: ink, sub: '#46545A', line: st.selPlan === 'free' ? ink : '#E4E8E6', divider: '#E4E8E6', check: '#007C7D' },
+        { k: 'pro', name: 'Internato', desc: 'Para quem vai prestar residência.', price: annual ? 'R$ 29' : 'R$ 39', per: '/mês', note: annual ? 'R$ 348 cobrados uma vez por ano' : 'Cobrança mensal, sem fidelidade', items: proItems, badge: true,
+          bg: ink, fg: '#F7F8F7', sub: '#B4BFC4', line: ink, divider: '#26323A', check: '#16BBBC' }
+      ].map(p => ({ ...p, ring: st.selPlan === p.k ? (p.k === 'pro' ? '0 0 0 3px #16BBBC' : '0 0 0 2px #10171C') : 'none', onClick: () => this.setState({ selPlan: p.k }) })),
+      pay, cardFields,
+      payOpts: [['card', 'Cartão de crédito'], ['pix', 'Pix']].map(([k, label]) => ({ label, ...seg(st.pay === k), onClick: () => this.setState({ pay: k, payErr: false }) })),
+      copyPix: () => { this.setState({ pixCopied: true }); setTimeout(() => this.setState({ pixCopied: false }), 1600); },
+      pixCopyLabel: st.pixCopied ? 'Código copiado ✓' : 'Copiar código Pix',
+      payNow: this.payNow, payBtn: st.paying ? 'Processando…' : (st.pay === 'pix' ? 'Já paguei' : 'Assinar por ' + (annual ? 'R$ 348/ano' : 'R$ 39/mês')),
+      crSteps: [['Criando a conta', 'Validando e-mail e senha'], ['Salvando suas escolhas', st.banca + ' · ' + st.padrao], [proSel ? 'Ativando o Internato' : 'Preparando o painel', proSel ? 'Confirmando o pagamento' : 'Carregando o Início']].map(([label, sub], i) => {
+        const done = i < st.cr, cur = i === st.cr;
+        return { label, sub, mark: done ? '✓' : '', dotBg: done ? '#009B9E' : '#FFFFFF', dotBorder: done ? '#009B9E' : (cur ? ink : '#DCE0DE'), fg: done || cur ? ink : '#8A9599' }; }),
+      bill, invoices, proItems, billOk: st.billOk,
+      switchAnnual: () => this.setState({ subCycle: 'annual' }), reactivate: () => this.setState({ canceled: false }),
+      askCancel: () => this.setState({ modal: 'cancel' }),
+      modal: m ? { open: true, ...m, close: () => this.setState({ modal: null }) } : { open: false },
+      tabExamLocked: isFree && st.tab === 'exam',
+      isLogin: s === 'login', isApp: !['login', 'signup', 'creating'].includes(s),
       isHome: s === 'home', isNew: s === 'new', isRec: s === 'recording', isProc: s === 'processing',
       isResult: s === 'result', isHistory: s === 'history', isStudy: s === 'study', isProfile: s === 'profile',
       goHome: () => this.go('home'), goNew: () => this.go('new'), goRec: () => this.go('recording'), goProc: () => this.go('processing'),
       goResult: () => this.go('result'), goHistory: () => this.go('history'), goStudy: () => this.go('study'),
       goProfile: () => this.go('profile'), goLogin: () => this.go('login'),
-      sb: dark ? { bg: '#10171C', fg: '#F7F8F7', border: '#10171C', avatarBg: '#16BBBC', avatarFg: '#10171C' }
-               : { bg: '#FFFFFF', fg: '#10171C', border: '#E4E8E6', avatarBg: '#10171C', avatarFg: '#F7F8F7' },
-      navItems: [['home', 'Início', ''], ['history', 'Histórico', '14'], ['study', 'Foco na banca', ''], ['profile', 'Perfil', '']].map(([k, label, meta]) => ({
-        label, meta, onClick: () => this.go(k),
+      sb: dark ? { bg: '#10171C', fg: '#F7F8F7', border: '#10171C', avatarBg: '#16BBBC', avatarFg: '#10171C', cardBg: '#1E272C', track: '#2B373C', accent: '#16BBBC', muted: '#8A9599', hover: '#1E272C', divider: '#222E34' }
+               : { bg: '#FFFFFF', fg: '#10171C', border: '#E4E8E6', avatarBg: '#10171C', avatarFg: '#F7F8F7', cardBg: '#F7F8F7', track: '#E4E8E6', accent: '#007C7D', muted: '#6B7A80', hover: '#F7F8F7', divider: '#EDF0EE' },
+      sbFull: !st.sbMini, sbMini: !!st.sbMini, sbCol: st.sbMini ? '76px' : '212px', sbJustify: st.sbMini ? 'center' : 'flex-start',
+      sbFreeCard: isFree && !st.sbMini, usageShort: st.usage + '/3',
+      toggleSb: () => this.setState(x => ({ sbMini: !x.sbMini })),
+      navItems: [['home', 'Início', ''], ['history', 'Histórico', '14'], ['study', 'Foco na banca', ''], ['billing', 'Assinatura', ''], ['profile', 'Perfil', '']].map(([k, label, meta]) => ({
+        label, meta, onClick: () => this.go(k), icon: {"home":"M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z","history":"M12 7v5l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v7h7","study":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01","billing":"M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h4","profile":"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"}[k],
         bg: navKey === k ? (dark ? '#222E34' : '#EDF0EE') : 'transparent',
+        hoverBg: navKey === k ? (dark ? '#222E34' : '#EDF0EE') : (dark ? '#1E272C' : '#F7F8F7'),
+        iconColor: navKey === k ? (dark ? '#16BBBC' : '#007C7D') : 'currentColor',
+        metaBg: meta ? (dark ? '#2B373C' : '#E4E8E6') : 'transparent',
         fg: navKey === k ? (dark ? '#F7F8F7' : '#10171C') : (dark ? '#B4BFC4' : '#46545A') })),
       banca: st.banca, padrao: st.padrao, spec: st.spec,
       recent: allHist.slice(0, 4),
@@ -711,8 +1273,7 @@ class Component extends DCLogic {
       recDot: React.createElement('span', { style: { width: 8, height: 8, borderRadius: '50%', background: st.paused ? '#8A9599' : '#D24D42', animation: st.paused ? 'none' : 'cw-pulse 1.2s ease-in-out infinite' } }),
       wave: this.bars(), paused: st.paused, notPaused: !st.paused, pauseLabel: st.paused ? 'Continuar' : 'Pausar',
       togglePause: () => this.setState(x => ({ paused: !x.paused })),
-      lines: transcript.slice(0, shown).map(([speaker, text], i) => ({ speaker, text,
-        who: speaker === 'Paciente' ? '#007C7D' : '#8A9599', fg: i === shown - 1 ? ink : '#46545A' })),
+      recTips: ['Peça o consentimento do paciente antes de começar.', 'Deixe o notebook sobre a mesa, entre você e o paciente.', 'Prefira um ambiente silencioso; ventilador e TV atrapalham.', 'Pode pausar quando sair da sala. Continue de onde parou.'].map((text, i) => ({ n: String(i + 1).padStart(2, '0'), text })),
       spinner: this.spinner(),
       procSteps: procData.map(([label, sub], i) => {
         const done = i < st.proc, cur = i === st.proc;
@@ -723,7 +1284,7 @@ class Component extends DCLogic {
       copy: () => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 1600); },
       copyLabel: st.copied ? 'Copiado ✓' : 'Copiar',
       resTabs: tabs.map(([k, label]) => ({ label, onClick: () => this.setState({ tab: k }), fg: tab === k ? ink : '#8A9599', line: tab === k ? ink : 'transparent' })),
-      tabAna: tab === 'ana', tabHip: tab === 'hip', tabExam: tab === 'exam', tabScore: false,
+      tabAna: tab === 'ana', tabHip: tab === 'hip', tabExam: tab === 'exam' && isPro, tabScore: false,
       showRail: rail || tab === 'score',
       railMax: rail ? '400px' : '560px',
       anaSections: (st.padrao === 'Porto' ? porto : soap).map(([label, text]) => ({ label, text })),

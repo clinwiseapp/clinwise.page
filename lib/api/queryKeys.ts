@@ -6,6 +6,7 @@ export const queryKeys = {
   dashboard: ['dashboard'] as const,
   stats: ['stats'] as const,
   consents: ['consents'] as const,
+  subscription: ['subscription'] as const,
   bancas: ['catalog', 'bancas'] as const,
   specialties: ['catalog', 'specialties'] as const,
   schools: (query: string) => ['catalog', 'schools', query] as const,
@@ -21,4 +22,4 @@ export const queryKeys = {
 };
 
 /** Depois de uma análise pronta, apagada ou de mudar o perfil: tudo o que mostra números do usuário. */
-export const userSummaryKeys = [queryKeys.me, queryKeys.dashboard, queryKeys.stats, queryKeys.consultations];
+export const userSummaryKeys = [queryKeys.me, queryKeys.dashboard, queryKeys.stats, queryKeys.consultations, queryKeys.subscription];

@@ -96,7 +96,7 @@ Apenas: o item ativo do segmented usa `0 1px 3px rgba(16,23,28,0.12)`, e o knob 
 
 ## Web — Screens (`design/ClinWise Web.dc.html`)
 
-Shell: grid `232px | minmax(0,1fr)`. A **sidebar** é sticky e tem 100vh de altura, com padding `28px 16px 20px`. Ela traz o logo (glifo 28px + "ClinWise" 19px/800), o CTA "Nova consulta" (46px, teal-bright, com um ponto ink de 9px), a nav (Início, Histórico [contador "14" em mono], Foco na banca, Perfil; itens de 42px, raio 10) e, no rodapé, o usuário (avatar 38px "MS", nome e "USP-SP · Porto" em mono 11px).
+Shell: grid `212px | minmax(0,1fr)` (recolhida: `76px`, transição 220ms). A **sidebar** é flutuante: sticky, 100vh, margem 12px, raio 22, padding `14px 10px`, gap 18. Topo: logo (glifo 22px + "ClinWise" 16px/800) + botão recolher (28px). CTA "Nova consulta" (40px, raio 12, teal-bright, ícone +; hover `#3CCACB`). Label mono "MENU" e nav com ícone de traço 18px + texto 13px/600 (itens de 40px, raio 12): Início, Histórico [badge "14"], Foco na banca, Assinatura, Perfil. Ícone do item ativo em teal. Rodapé: divisor, avatar quadrado 32px (raio 10), nome, "USP-SP · Internato" e chevron. **Recolhida**: só ícones centralizados, com `title` como tooltip; o cartão do plano Livre some e aparece o botão expandir.
 - Variante escura (padrão): fundo ink, item ativo `#222E34`, inativo `#B4BFC4`.
 - Variante clara: fundo branco, borda direita `#E4E8E6`, item ativo `#EDF0EE`.
 - Mapeamento de ativo: `recording`/`processing` → nenhum item (o CTA representa); `result` → Histórico.
@@ -127,8 +127,9 @@ Duas colunas (`repeat(auto-fit, minmax(380px,1fr))`; empilham quando a tela é e
 ### 4. Gravação (`recording`)
 - Topo: "‹ Cancelar" + pill mono "PORTO · CLÍNICA MÉDICA".
 - Duas colunas (`auto-fit minmax(340px,1fr)`):
-  - **Esquerda**: status com um ponto de 8px (pulsando em rec, 1.2s), "GRAVANDO"/"PAUSADO", timer mm:ss de 80px (fica `#8A9599` quando pausado), "2 vozes detectadas · médica e paciente". Abaixo, a forma de onda: 32 barras, altura máx. 96px, cada barra com `scaleY 0.2→1` alternado, duração `0.55 + (i%5)*0.12 s`, delay `(i*0.07)%0.6 s`. As barras são teal (a cada 7ª, ink) e, pausadas, ficam congeladas em `#C8CFCB`. Rodapé: "Pausar/Continuar" (outline, 60px) + "Finalizar e analisar" (primário, flex 1).
-  - **Direita**: "TRANSCRIÇÃO AO VIVO" + "Nomes e documentos são removidos na análise". As falas entram uma a uma com fadeUp, em grid `72px | 1fr`. Rótulo "MÉDICA" em `#8A9599` e "PACIENTE" em teal-text. A fala mais recente fica em ink e as anteriores em muted. Altura máx. 560px, com rolagem.
+  - **Esquerda**: status com um ponto de 8px (pulsando em rec, 1.2s), "GRAVANDO"/"PAUSADO", timer mm:ss de 80px (fica `#8A9599` quando pausado), "Captando o áudio da consulta". Abaixo, a forma de onda: 32 barras, altura máx. 96px, cada barra com `scaleY 0.2→1` alternado, duração `0.55 + (i%5)*0.12 s`, delay `(i*0.07)%0.6 s`. As barras são teal (a cada 7ª, ink) e, pausadas, ficam congeladas em `#C8CFCB`. Rodapé: "Pausar/Continuar" (outline, 60px) + "Finalizar e analisar" (primário, flex 1).
+  - **Direita**: "PARA UMA BOA GRAVAÇÃO". São 4 dicas numeradas (01–04, número mono teal-text, texto 15px `#2B373C`, divisores `#EDF0EE`): consentimento; notebook entre você e o paciente; ambiente silencioso; pode pausar e continuar. No rodapé fica o box `#F7F8F7` (raio 16) "A transcrição vem depois": "Ao finalizar, o áudio é transcrito e anonimizado antes de gerar a anamnese e a nota."
+  - ⚠ **Não há transcrição em tempo real.** Durante a gravação, só o áudio é captado. A transcrição, a separação de vozes e a anonimização acontecem depois de "Finalizar e analisar", no job de processamento.
 
 ### 5. Processando (`processing`)
 Centralizado, max-width 520. Spinner de 64px (borda 5px `#E4E8E6`, topo teal, 0.9s linear), "Analisando a consulta", "Leva cerca de 40 segundos. Pode trocar de aba." A lista tem 5 passos: Transcrição, Anonimização, Anamnese, Hipóteses, Med-Score (subtítulos no código). Passo concluído: círculo teal com ✓. Atual: borda ink. Pendente: borda `#DCE0DE` e texto muted. No protótipo, cada passo leva 850ms e, ao fim, abre o Resultado. Na implementação real, o avanço vem do status do job.
@@ -178,10 +179,52 @@ Abra `ClinWise App.dc.html` para navegar pelas 22 telas (frame de 390×844). Tod
 4. **Conta 7, Microfone**: privacidade (3 linhas), toggle "Apagar áudio após análise", "Permitir microfone" / "Agora não".
 5. **Conta 8, Criando a conta**: 3 passos. Estados de rede boa, lenta ("A conexão está lenta…") e offline (tela "Sem conexão", com os dados guardados no aparelho, contador de tentativas e "Tentar de novo").
 6. **Início, usuário novo** ("Primeiros passos" 0/3, estados vazios, "Ver um exemplo de resultado") e **Início com histórico**.
-7. **Gravação V1** (timer + onda + transcrição + pausar/finalizar) e **V2**, a recomendada: Iniciar → Pausar → {Apagar (com confirmação em bottom sheet) | Continuar | Concluir}.
+7. **Gravação V1** (timer + onda + aviso "A transcrição vem depois" + pausar/finalizar) e **V2**, a recomendada: Iniciar → Pausar → {Apagar (com confirmação em bottom sheet) | Continuar | Concluir}.
 8. **Upload**, **Processando**, **Resultado** com 4 abas (Anamnese, Hipóteses, Med-Score, Exame), **Foco na banca** e **Perfil**.
 
 Tokens de React Native: `tokens/theme.ts`.
+
+---
+
+### 10. Criar conta (`signup`) — web
+Tela dividida em flex-wrap. À esquerda, o painel ink (`flex: 1 1 320px`) traz o logo, "Leva dois minutos." e a lista de passos: círculo de 28px com o número; concluído = teal-bright com ✓; atual = borda paper; pendente = borda `#3A464C`. À direita, o formulário (`flex: 3 1 520px`, conteúdo com max-width 600). No topo: "‹ Voltar" e "Já tem conta? Entrar".
+- **Passo 1, Sua conta**: Nome completo, E-mail, Senha (mostrar/ocultar + 3 regras ao vivo), Confirmar senha e Celular (+55, máscara `(11) 91234-5678`). As regras de validação são as mesmas do mobile. Os erros aparecem só depois de clicar em "Continuar" com algum campo inválido: borda `#A43C2F` e mensagem embaixo do campo. O CTA fica `#8A9599` até tudo estar válido. Embaixo, o aviso com links para `/termos` e `/privacidade`.
+- **Passo 2, Banca e padrão**: chips de banca, segmented Porto/SOAP e toggle "Apagar áudio após análise". O navegador pede o microfone só na primeira gravação, não no cadastro.
+- **Passo 3, Plano**: segmented Mensal / Anual (tag "−25%") + 2 cartões selecionáveis. **Livre** (R$ 0, para sempre, sem cartão): 3 consultas/mês, anamnese Porto ou SOAP, hipótese principal. **Internato** (ink, badge "Mais escolhido"): R$ 39/mês ou R$ 29/mês no anual (R$ 348/ano); consultas ilimitadas, Med-Score com checklist OSCE, estatísticas da banca, exame físico focado, histórico por especialidade. Selecionado = anel de 3px teal-bright (Internato) ou de 2px ink (Livre). Com o Livre, o CTA "Criar conta no Livre" pula o pagamento.
+- **Passo 4, Pagamento** (só no Internato): bloco de pagamento (abaixo). CTA "Assinar por R$ 348/ano" (ou R$ 39/mês); com Pix, "Já paguei".
+- **Criando a conta** (`creating`): spinner + 3 passos (Criando a conta → Salvando suas escolhas → Ativando o Internato / Preparando o painel), depois Início.
+
+**Bloco de pagamento** (usado no cadastro e em Assinar): segmented de ciclo; cartão-resumo ("Internato · anual", "Equivale a R$ 29/mês · renova em …", "Total hoje R$ 348,00"); segmented Cartão de crédito / Pix.
+- **Cartão**: número (16 dígitos, agrupado de 4 em 4), validade MM/AA (mês entre 1 e 12), CVV (3–4 dígitos) e nome impresso (em maiúsculas), em grid de 2 colunas com número e nome ocupando a largura toda. Inputs em Plex Mono.
+- **Pix**: QR Code (148px), "Aguardando pagamento", instrução e "Copiar código Pix". No mensal: "você recebe um novo código todo mês".
+- Rodapé: "Pagamento seguro. Cancele quando quiser, sem multa."
+
+### 11. Assinatura (`billing`) — item novo na sidebar
+- **Cartão do plano** (ink): "SEU PLANO" + badge (Ativa = teal; Cancelada = warn; Grátis = `#222E34`), nome, linha de preço, renovação e uso.
+  - **Livre**: barra "n de 3 consultas usadas em novembro", "As consultas renovam em 1º de dezembro.", botão "Assinar o Internato".
+  - **Internato**: "Consultas ilimitadas", "Próxima cobrança em …" e, se mensal, "Mudar para anual · economize R$ 120".
+  - **Cancelada**: "Acesso até … Depois disso, você volta para o Livre." + "Reativar assinatura".
+- **Lateral**: forma de pagamento (Cartão •••• 4242 / Pix) + o que está incluído (Internato); ou "O Internato libera" (Livre).
+- **Pagamentos**: tabela Data | Descrição | Valor | Status (badge "Pago") | Recibo ("Baixar").
+- "Cancelar assinatura" (danger) abre um modal: "Você mantém o acesso até … Seu histórico continua salvo." com os botões "Cancelar assinatura" / "Manter assinatura".
+- Depois de assinar pela tela Assinar, aparece o banner teal-tint "Assinatura ativa. Consultas ilimitadas liberadas."
+
+### 12. Assinar (`upgrade`)
+"‹ Assinatura", título "Assinar o Internato", bloco de pagamento (max-width 600) + CTA, e o cartão ink "O que muda" ao lado. "Processando…" por cerca de 1.2s, depois volta para Assinatura com o banner.
+
+### Regras do plano Livre (gating)
+- Sidebar: cartão "Plano Livre · n de 3 consultas este mês", com barra e "Assinar o Internato ›".
+- Ao tentar Gravar ou Nova consulta com 3/3 usadas, abre o modal: "Você usou as 3 consultas do mês". Ações: "Assinar o Internato" / "Agora não".
+- Resultado: o Med-Score e o checklist no rail e a aba Exame físico viram um cartão bloqueado (borda tracejada `#C8CFCB`, eyebrow "PLANO INTERNATO", título, explicação e "Assinar o Internato").
+- Foco na banca: o conteúdo inteiro vira um cartão bloqueado.
+- O uso só é contado quando a análise termina.
+- Tweak `plano` (Internato | Livre) troca o estado inicial do protótipo.
+
+### Estado adicional
+- `subscription`: `{ plan: free|pro, cycle: monthly|annual, status: active|canceled, renewsAt, paymentMethod: { type: card|pix, last4, exp } }`
+- `usage`: `{ used, limit: 3, resetsAt }`, só no Livre.
+- `invoices[]`: `{ date, description, amount, status, receiptUrl }`
+- O cartão nunca toca o backend próprio: tokenize com o gateway escolhido.
 
 ---
 
@@ -195,7 +238,7 @@ Tokens de React Native: `tokens/theme.ts`.
 
 ## State Management
 - **Sessão/usuário**: nome, iniciais, faculdade, ano, banca, padrão (Porto|SOAP), apagarAudio (bool).
-- **Gravação**: `status: idle|recording|paused`, `elapsedSec`, falas da transcrição em stream (speaker, texto).
+- **Gravação**: `status: idle|recording|paused`, `elapsedSec`, blob/chunks de áudio. Não há transcrição em tempo real: o áudio só é enviado ao finalizar.
 - **Upload**: `progress 0–100`, arquivo (nome, duração, tamanho), especialidade.
 - **Análise**: `jobId`, `step 0–5` (Transcrição, Anonimização, Anamnese, Hipóteses, Med-Score), resultado `{ porto[], soap[], hipotesePrincipal, diferenciais[], medScore, checklist[], exame[] }`.
 - **UI do resultado**: aba ativa, acordeões abertos (diferenciais, dicas do checklist) e itens de exame marcados (persistir por consulta).
@@ -209,9 +252,9 @@ Tokens de React Native: `tokens/theme.ts`.
 - Fontes: Google Fonts, Manrope e IBM Plex Mono.
 
 ## Files
-- `design/ClinWise Web.dc.html`: app web completo (9 telas, protótipo navegável).
+- `design/ClinWise Web.dc.html`: app web completo (13 telas, com cadastro, assinatura e pagamento; protótipo navegável).
 - `design/ClinWise App.dc.html`: índice navegável das 22 telas mobile.
 - `design/ClinWiseScreen.dc.html`: todas as telas mobile e sua lógica.
 - `design/support.js`, `design/image-slot.js`: runtime necessário só para abrir os protótipos. Não portar.
-- `reference/`: API, modelo de dados e arquitetura.
+- `reference/`: API, modelo de dados, arquitetura e **ClinWise Fluxo de Abertura de Conta.dc.html** (especificação do cadastro web + mobile).
 - `tokens/theme.ts`: tema de React Native.

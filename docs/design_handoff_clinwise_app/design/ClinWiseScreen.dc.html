@@ -459,19 +459,12 @@
         <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 18px;">
           <div style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #46545A;">{{ recDot }}{{ recStatus }}</div>
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 64px; font-weight: 500; letter-spacing: -0.02em; line-height: 1;">{{ timer }}</div>
-          <div style="font-size: 14px; color: #8A9599;">2 vozes detectadas &middot; médico e paciente</div>
+          <div style="font-size: 14px; color: #8A9599;">Captando o áudio da consulta</div>
         </div>
         {{ wave }}
         <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
-          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Transcrição ao vivo</div>
-          <div style="display: flex; gap: 10px;">
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9599; width: 58px; flex: none; padding-top: 3px;">Médica</div>
-            <div style="font-size: 15px; line-height: 1.45; color: #46545A;">E essa dor vai pra algum lugar? Pras costas, pro braço?</div>
-          </div>
-          <div style="display: flex; gap: 10px;">
-            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: oklch(0.52 0.11 195); width: 58px; flex: none; padding-top: 3px;">Paciente</div>
-            <div style="font-size: 15px; line-height: 1.45;">Não, fica só aqui em cima. Piora quando eu deito depois de comer.</div>
-          </div>
+          <div style="font-size: 15px; font-weight: 700;">A transcrição vem depois</div>
+          <div style="font-size: 14px; line-height: 1.5; color: #46545A; margin-top: -8px;">Ao finalizar, o áudio é transcrito e anonimizado antes de gerar a anamnese e a nota.</div>
         </div>
         <div style="flex: 1;"></div>
         <div style="display: flex; gap: 12px; align-items: center;">
@@ -1050,7 +1043,7 @@ class Component extends DCLogic {
     return {
       isIdle: m === 'idle', isRec: m === 'rec', isPaused: m === 'paused', confirm: st.r2Confirm,
       status: m === 'rec' ? 'Gravando' : m === 'paused' ? 'Pausado' : 'Pronto para gravar',
-      sub: m === 'rec' ? '2 vozes detectadas · médico e paciente' : m === 'paused' ? 'Continue, apague ou conclua a gravação' : 'Toque no botão quando o paciente estiver pronto',
+      sub: m === 'rec' ? 'Captando o áudio da consulta' : m === 'paused' ? 'Continue, apague ou conclua a gravação' : 'Toque no botão quando o paciente estiver pronto',
       timer: mm + ':' + ss, timerColor: m === 'rec' ? '#10171C' : '#8A9599',
       dot, wave: this.wave2(m),
       cancelLabel: m === 'idle' ? 'Cancelar' : 'Sair',

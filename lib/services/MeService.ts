@@ -1,6 +1,7 @@
 import {
   Dashboard,
   Preferences,
+  Subscription,
   UpdateMePayload,
   UpdatePreferencesPayload,
   User,
@@ -40,6 +41,11 @@ export class MeService extends Service {
   /** GET /me/dashboard — topo da Início em uma chamada (telas 11 e 12). */
   static getDashboard(): Promise<Dashboard> {
     return this.request(() => this.client.get<ApiResult<Dashboard>>('/me/dashboard'));
+  }
+
+  /** GET /me/subscription — tela Assinatura: plano, status, uso do mês e fim do período. */
+  static getSubscription(): Promise<Subscription> {
+    return this.request(() => this.client.get<ApiResult<Subscription>>('/me/subscription'));
   }
 
   /** GET /me/stats — números do Perfil (tela 22). */

@@ -10,14 +10,14 @@ portados de lá.
 ## Rotas
 
 O visual do app segue o handoff de design em `docs/design_handoff_clinwise_app/` (README e
-`design/ClinWise Web.dc.html`): Manrope, sidebar escura, só tema claro. Os tokens estão no
+`design/ClinWise Web.dc.html`): Manrope, sidebar escura flutuante e recolhível (212px ↔ 76px, escolha guardada no navegador), só tema claro. Os tokens estão no
 `tailwind.config.ts` (`line`, `tone`, `night`, `teal`, `warn`, `positive`) e as peças em `components/app/ui.tsx`.
 
 | Rota | O quê | Tela do protótipo web |
 |---|---|---|
 | `/` | landing | — |
 | `/entrar` | login | 1 · Entrar |
-| `/cadastro` (`#email=` da landing; `?etapa=banca` na retomada) | cadastro em etapas (ainda placeholder) | mobile 03–10 |
+| `/cadastro` (`#email=` da landing; `?etapa=banca` na retomada) | criar conta: Sua conta → Banca e padrão → Plano → Criando a conta (sem Pagamento até existir gateway; a conta nasce no Livre) | 10 · Criar conta (`reference/ClinWise Fluxo de Abertura de Conta.dc.html`) |
 | `/inicio` | Início | 2 · Início |
 | `/nova` (`?especialidade=`) | especialidade, gravar ou enviar arquivo | 3 · Nova consulta |
 | `/gravar` (`?especialidade=`) | gravação no navegador | 4 · Gravação |
@@ -26,6 +26,7 @@ O visual do app segue o handoff de design em `docs/design_handoff_clinwise_app/`
 | `/consultas/[id]` | resultado (Anamnese, Hipóteses, Exame físico + Med-Score ao lado) | 6 · Resultado |
 | `/historico` | histórico com busca e filtro | 7 · Histórico |
 | `/estudo` · `/perfil` | foco na banca · perfil | 8 · 9 |
+| `/assinatura` | plano, uso do mês e renovação (só leitura; `GET /me/subscription`). Assinar, cancelar e pagamentos esperam o gateway | 11 · Assinatura |
 
 `app/(product)` tem os providers (React Query e sessão) e fica fora do índice de busca.
 `app/(product)/(app)` é a área logada (`AppShell`).
@@ -210,7 +211,7 @@ Na tela `/entrar`, um login com senha errada deve mostrar "E-mail ou senha incor
 - **Banca dos sonhos** é trocada num diálogo no Perfil: os chips do Foco na banca não alteram o perfil (regra da API).
 - **"Esqueci a senha"** vira um aviso: ainda não há recuperação de senha na API.
 - **Foto do login:** pendente. O painel usa um gradiente sobre ink (ver o comentário em `app/(product)/entrar/page.tsx`).
-- Abaixo de 768px a sidebar vira barra no topo e navegação inferior (o protótipo não cobre).
+- Abaixo de 768px a sidebar vira barra no topo e navegação inferior (o protótipo não cobre). A Assinatura fica só na sidebar do desktop.
 - Ainda falta portar o cadastro (`/cadastro`, telas mobile 03–10).
 
 ## Como foi verificado (28/11/2026)
