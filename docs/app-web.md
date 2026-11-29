@@ -150,21 +150,44 @@ Na tela `/entrar`, um login com senha errada deve mostrar "E-mail ou senha incor
 | `/api/v1/*` → **404** com a página do Next | O build foi feito **sem** `API_URL` (rewrite não gravado) | Conferir se a variável está no ambiente certo (Production/Preview) e fazer Redeploy |
 | `connect-src 'self'` sem o storage | Build sem `STORAGE_ORIGIN` | Igual ao anterior |
 | Login 403 `Forbidden` | POST sem `Origin` do próprio site (chamada de fora ou proxy que remove o header) | Normal para chamadas de fora; no navegador não acontece |
-| Upload do áudio falha com erro de rede no navegador | Falta CORS no Blob Storage para o domínio do site | Pendência 1 abaixo |
+| Upload do áudio falha com erro de rede no navegador | Falta CORS no Blob Storage para a origem do site (no `npm run dev`, `http://localhost:3000`) | Pendência 1 abaixo |
+| Local: login funciona, mas toda tela dá 401 "Sua sessão expirou" | `API_URL` mudou no `.env.local` com o `npm run dev` rodando. O BFF lê a variável a cada chamada e já usa a nova; o rewrite de `/api/v1/*` foi montado na partida e segue na antiga (ex.: backend local no Docker, que não reconhece o token da homologação) | Reiniciar o `npm run dev` |
 
 **Ocorrido em 28/11/2026:** a primeira publicação do app web foi ao ar sem as variáveis. O login dava 502 e
 `/api/v1/bancas`, 404. A solução foi cadastrar as variáveis como **Config** e fazer o **Redeploy**.
 
 ## Pendências para o app funcionar de ponta a ponta
 
-1. **CORS no Blob Storage** (*Resource sharing (CORS)* → *Blob service*):
-   - origem: o domínio do site (e `http://localhost:3000` só onde for ambiente de teste);
-   - métodos: `PUT, OPTIONS`;
-   - headers permitidos: `content-type,x-ms-blob-type,x-ms-version`;
-   - headers expostos: `etag,x-ms-request-id`;
-   - max age: `3600`.
+1. **CORS no Blob Storage** (*Storage account* → *Settings* → *Resource sharing (CORS)* → aba **Blob service**):
 
-   No Azurite local, aplicar a mesma regra.
+   | Campo | Homologação (`stclinwisehml001`) | Produção (storage próprio) |
+   |---|---|---|
+   | Allowed origins | `http://localhost:3000,https://www.clinwiseapp.com.br` | `https://www.clinwiseapp.com.br` |
+   | Allowed methods | `PUT, OPTIONS` | `PUT, OPTIONS` |
+   | Allowed headers | `content-type,x-ms-blob-type,x-ms-version` | igual |
+   | Exposed headers | `etag,x-ms-request-id` | igual |
+   | Max age | `3600` | igual |
+
+   Sem espaços entre os valores e sem barra no fim da origem. Se o portal recusar as duas origens juntas,
+   crie uma linha por origem. No Azurite local, aplicar a mesma regra.
+
+   **Quem depende da regra.** Só o **navegador** aplica CORS. Por isso:
+   - **App web** (publicado ou local): sem a origem dele na regra, o PUT do áudio falha com erro de rede.
+     O resto (login, histórico, resultado, perfil) funciona, porque passa pelo servidor do Next e não pelo storage.
+   - **App mobile**: não é afetado. O app nativo não passa por CORS.
+   - **`http://localhost:3000`**: só o app web rodando com `npm run dev` precisa dessa origem. Sem ela, o resto
+     funciona localmente, mas o envio de áudio não.
+
+   **Por que o `localhost` não é uma brecha.** O CORS não protege o storage: ele só impede que um site
+   faça o envio pelo navegador de outra pessoa, e `curl`, Postman ou scripts o ignoram. O que protege é a
+   **URL SAS** que a API emite:
+   - só para usuário logado;
+   - para um único blob, o da consulta;
+   - só com permissão de criar e gravar (`sp=cw`: sem ler, listar nem apagar);
+   - com validade de 15 minutos (`UploadUrlLifetime` em `AudioService`).
+
+   Sem essa URL não se grava nada, e quem a tiver já consegue usá-la sem navegador. Mesmo assim, o storage de
+   **produção** deve ter só o domínio do site. O `localhost` fica no de homologação, que é onde se testa.
 2. **Formato de áudio da gravação:** o `MediaRecorder` grava em `audio/webm` (Opus) no Chrome, Edge e
    Firefox, e em `audio/mp4` no Safari.
    - O backend já aceita `audio/webm` e `audio/ogg` (`AudioMimeTypes` e o CHECK do banco).
