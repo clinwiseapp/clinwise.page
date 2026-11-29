@@ -28,7 +28,8 @@ export type StepState = 'pending' | 'running' | 'done' | 'failed';
 export type Plan = 'free' | 'internship';
 
 /** MP3, WAV e M4A. */
-export type AudioMime = 'audio/mpeg' | 'audio/wav' | 'audio/mp4';
+/** WebM e OGG (Opus): gravação no navegador. Sempre sem parâmetros (ver lib/audio/mime.ts). */
+export type AudioMime = 'audio/mpeg' | 'audio/wav' | 'audio/mp4' | 'audio/webm' | 'audio/ogg';
 
 export type ConsentType = 'terms' | 'privacy_policy' | 'audio_processing';
 

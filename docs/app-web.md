@@ -81,9 +81,12 @@ senha do Postgres. Elas ficam só nos *secrets* do Container App.
 
    No Azurite local, aplicar a mesma regra.
 2. **Formato de áudio da gravação:** o `MediaRecorder` grava em `audio/webm` (Opus) no Chrome, Edge e
-   Firefox, e em `audio/mp4` no Safari. O backend aceita só mp3, wav e mp4. É preciso aceitar
-   `audio/webm` e `audio/ogg` e confirmar que o Azure Speech, no modo usado, transcreve WebM/Opus. Se não
-   transcrever, converter no backend.
+   Firefox, e em `audio/mp4` no Safari.
+   - O backend já aceita `audio/webm` e `audio/ogg` (`AudioMimeTypes` e o CHECK do banco).
+   - A transcrição rápida do Azure Speech, usada pelo backend, aceita os dois sem conversão.
+   - Antes do `POST /consultations`, use `normalizeAudioMime` (`lib/audio/mime.ts`): o backend recusa
+     `audio/webm;codecs=opus`.
+   - Nos bancos que já existem, aplicar `clinwise.database/migrations/2026-11-28_audio_mime_webm_ogg.sql`.
 3. **IP do cliente no rate limit de `/auth`:** o login e o refresh saem da Vercel, então o backend vê o IP
    dela e todos os usuários dividem o mesmo limite. Opção: o BFF envia o IP do cliente num header assinado
    com um segredo compartilhado (variável **de servidor**, nunca `NEXT_PUBLIC_`), e o backend só confia
