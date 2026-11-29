@@ -10,9 +10,9 @@ export function CallToAction() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const url = new URL(SIGNUP_URL);
-    if (email) url.searchParams.set("email", email);
-    window.location.href = url.toString();
+    // E-mail no fragmento (#), que o navegador não envia ao servidor: não vai para os logs.
+    const hash = email ? `#${new URLSearchParams({ email }).toString()}` : "";
+    window.location.href = `${SIGNUP_URL}${hash}`;
   };
 
   return (

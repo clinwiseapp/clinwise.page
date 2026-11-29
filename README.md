@@ -1,12 +1,13 @@
-# ClinWise — landing page v2 (Next.js 14 + Tailwind + shadcn/ui)
+# ClinWise — landing page e app web (Next.js 14 + Tailwind + shadcn/ui)
+
+A landing (`/`) e o app web (`/entrar`, `/cadastro`, `/inicio`…) são o mesmo projeto. Arquitetura, sessão e pendências do app: [`docs/app-web.md`](docs/app-web.md).
 
 App Router, TypeScript, Tailwind CSS 3, shadcn/ui e tema claro/escuro com `next-themes`.
 
 ## Rodar
 
 ```bash
-cd nextjs-v2
-cp .env.example .env.local
+cp .env.example .env.local   # nunca commitar .env*: o repositório é público
 npm install
 npm run dev
 ```
@@ -18,17 +19,22 @@ npm run build && npm start
 # ou container (output: standalone)
 docker build -t clinwise-landing \
   --build-arg NEXT_PUBLIC_SITE_URL=https://clinwiseapp.com \
-  --build-arg NEXT_PUBLIC_APP_URL=https://app.clinwiseapp.com .
-docker run -p 3000:3000 clinwise-landing
+  --build-arg API_URL=https://<api>/v1 \
+  --build-arg STORAGE_ORIGIN=https://<conta>.blob.core.windows.net .
+docker run -p 3000:3000 -e API_URL=https://<api>/v1 clinwise-landing   # o BFF lê API_URL em runtime
 ```
 
 A imagem roda como usuário não-root na porta 3000 — pronta para ACR + AKS.
-`NEXT_PUBLIC_*` são embutidas no build: passe como `--build-arg`.
+`NEXT_PUBLIC_*`, `API_URL` (rewrite) e `STORAGE_ORIGIN` (CSP) são lidas no build: passe como `--build-arg`.
 
 ## Variáveis
 
 - `NEXT_PUBLIC_SITE_URL` — URL canônica (metadata, sitemap, robots).
-- `NEXT_PUBLIC_APP_URL` — app web; o formulário final redireciona para `/cadastro?email=…`.
+- `NEXT_PUBLIC_FEATURES` — fases do app (`nota,banca`).
+- `API_URL` — backend terminando em `/v1`. De servidor: proxy `/api/v1` e BFF `/api/auth`.
+- `STORAGE_ORIGIN` — origem do Blob Storage do upload do áudio (CSP).
+
+O formulário final da landing leva para `/cadastro#email=…` (fragmento: o e-mail não vai para os logs).
 
 ## Estrutura
 

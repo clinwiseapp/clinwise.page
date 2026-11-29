@@ -1,5 +1,6 @@
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.clinwiseapp.com";
-export const SIGNUP_URL = `${APP_URL}/cadastro`;
+/** O app web mora neste mesmo projeto (rotas em app/(product)). */
+export const SIGNUP_URL = "/cadastro";
+export const LOGIN_URL = "/entrar";
 export const CONTACT_EMAIL = "contato@clinwiseapp.com";
 
 export const NAV = [

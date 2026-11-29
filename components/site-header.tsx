@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { NAV } from "@/lib/content";
+import { LOGIN_URL, NAV } from "@/lib/content";
 
 export function SiteHeader() {
   return (
@@ -16,6 +16,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
+          <Button asChild size="sm" variant="ghost"><Link href={LOGIN_URL}>Entrar</Link></Button>
           <Button asChild size="sm" className="hidden sm:inline-flex"><a href="#cta">Começar grátis</a></Button>
         </div>
       </div>
