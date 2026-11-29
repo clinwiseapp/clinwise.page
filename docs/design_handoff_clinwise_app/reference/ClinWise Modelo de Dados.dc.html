@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  doc-page:not(:defined) { visibility: hidden; }
+  a { color: oklch(0.48 0.11 195); text-decoration: none; }
+  a:hover { color: oklch(0.38 0.11 195); text-decoration: underline; }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+
+<doc-page margin="0.7in">
+<div style="font-family: Manrope, Helvetica, sans-serif; color: #10171C; font-size: 14px; line-height: 1.6;">
+
+  <h1 style="margin: 0 0 6px; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">ClinWise — modelo de dados</h1>
+  <p style="margin: 0 0 22px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">PostgreSQL Flexible · EF Core / Npgsql · um banco por serviço · base: <a href="ClinWise Arquitetura v2.dc.html">arquitetura v2</a></p>
+
+  <p style="margin: 0 0 12px; color: #2B373C;">Tabelas e colunas dos 14 microsserviços, com o tipo no PostgreSQL e o tipo correspondente em .NET. Cada serviço tem o próprio banco, e nenhum banco tem chave estrangeira apontando para outro: as referências entre serviços são <strong>lógicas</strong> (o ID é guardado, mas não há FK). O gateway/BFF não tem banco.</p>
+
+  <h2 style="margin: 32px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">1. Convenções</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px;">
+    <tbody>
+      <tr><td style="width: 24%; padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Identificadores</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">varchar(32)</code> → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">string</code>: ULID com o prefixo do recurso (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">cns_01JA…</code>). É o mesmo valor que a API expõe, ordenável por data de criação. Tabelas internas de alto volume usam <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">bigint identity</code> → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">long</code>.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Datas</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">Sempre <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">timestamptz</code> → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">DateTimeOffset</code>, gravadas em UTC. Horários sem data (como o lembrete de estudo) usam <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">time</code> → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">TimeOnly</code>, combinados com o fuso do usuário.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Enums</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">text</code> com <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">CHECK</code>, mapeado para um enum C# com <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">HasConversion&lt;string&gt;()</code>. Isso evita migrações de tipo enum do PostgreSQL ao incluir um valor. Os valores ficam em snake_case, iguais aos da API (seção 3).</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Proporções</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">Probabilidades de 0 a 1 em <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">numeric(4,3)</code>, incidências em <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">numeric(5,4)</code> e médias em <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">numeric(5,2)</code>, todas → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">decimal</code>. Notas inteiras de 0 a 100 em <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">smallint</code> → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">short</code>.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Concorrência</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">As tabelas que recebem UPDATE usam a coluna de sistema <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">xmin</code> como token de concorrência (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">uint</code> com <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">IsRowVersion()</code>). Por ser coluna de sistema, ela não aparece nas listas abaixo.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Exclusão</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">Exclusão física (exigência da LGPD), sem <em>soft delete</em>. Dentro de cada banco, as chaves estrangeiras usam <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ON DELETE CASCADE</code>.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Extensões</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">citext</code> (e-mails sem distinção de maiúsculas) e <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">pg_trgm</code> (busca de faculdades), ambas permitidas no Azure Database for PostgreSQL Flexible Server.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">Nomes</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">Tabelas e colunas em snake_case no plural (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">UseSnakeCaseNamingConvention()</code>). Um banco por serviço: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">clinwise_&lt;contexto&gt;</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 32px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">2. Tabelas presentes em todos os serviços</h2>
+  <p style="margin: 0 0 8px; color: #2B373C;">Usadas pela mensageria (outbox e inbox), conforme a seção 8 da arquitetura. Se a biblioteca escolhida (MassTransit ou Wolverine) criar as próprias tabelas, adote as dela no lugar destas.</p>
+  <sc-for list="{{ common }}" as="tb" hint-placeholder-count="2">
+    <div style="break-inside: avoid; margin: 14px 0 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; font-weight: 600;">{{ tb.name }}</span>
+        <span style="font-size: 12.5px; color: #46545A;">{{ tb.desc }}</span>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+        <thead><tr>
+          <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 22%;">Coluna</th>
+          <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 17%;">PostgreSQL</th>
+          <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 16%;">.NET</th>
+          <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 6%;">Nulo</th>
+          <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;">Descrição / restrição</th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{ tb.cols }}" as="c" hint-placeholder-count="5">
+            <tr>
+              <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-weight: 600; vertical-align: top;">{{ c.n }}</td>
+              <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: oklch(0.42 0.1 195); vertical-align: top;">{{ c.t }}</td>
+              <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: #46545A; vertical-align: top;">{{ c.net }}</td>
+              <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: #6B7A80; vertical-align: top;">{{ c.nul }}</td>
+              <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; color: #2B373C; vertical-align: top;">{{ c.d }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="font-size: 11.5px; color: #46545A; padding: 5px 6px 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7A80;">Índices</span> &nbsp;{{ tb.idx }}</div>
+    </div>
+  </sc-for>
+
+  <h2 style="margin: 32px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">3. Enums</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 24%;">Enum .NET</th>
+      <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 22%;">Usado em</th>
+      <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;">Valores (gravados como text)</th>
+    </tr></thead>
+    <tbody>
+      <sc-for list="{{ enums }}" as="e" hint-placeholder-count="20">
+        <tr>
+          <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-weight: 600; vertical-align: top;">{{ e.name }}</td>
+          <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #46545A; vertical-align: top;">{{ e.svc }}</td>
+          <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: oklch(0.42 0.1 195); vertical-align: top;">{{ e.values }}</td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 32px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">4. Tabelas por serviço</h2>
+  <sc-for list="{{ services }}" as="s" hint-placeholder-count="14">
+    <div style="margin: 26px 0 0;">
+      <div style="break-after: avoid; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; background: #10171C; color: #F7F8F7; border-radius: 8px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: oklch(0.72 0.12 195);">{{ s.n }}</span>
+        <span style="font-size: 16px; font-weight: 800;">{{ s.svc }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #B4BFC4;">{{ s.db }}</span>
+        <span style="margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #B4BFC4;">{{ s.count }}</span>
+      </div>
+      <sc-for list="{{ s.tables }}" as="tb" hint-placeholder-count="3">
+        <div style="break-inside: avoid; margin: 14px 0 6px;">
+          <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; font-weight: 600;">{{ tb.name }}</span>
+            <span style="font-size: 12.5px; color: #46545A;">{{ tb.desc }}</span>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+            <thead><tr>
+              <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 22%;">Coluna</th>
+              <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 17%;">PostgreSQL</th>
+              <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 16%;">.NET</th>
+              <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 6%;">Nulo</th>
+              <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;">Descrição / restrição</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ tb.cols }}" as="c" hint-placeholder-count="6">
+                <tr>
+                  <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-weight: 600; vertical-align: top;">{{ c.n }}</td>
+                  <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: oklch(0.42 0.1 195); vertical-align: top;">{{ c.t }}</td>
+                  <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: #46545A; vertical-align: top;">{{ c.net }}</td>
+                  <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; color: #6B7A80; vertical-align: top;">{{ c.nul }}</td>
+                  <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; color: #2B373C; vertical-align: top;">{{ c.d }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="font-size: 11.5px; color: #46545A; padding: 5px 6px 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7A80;">Índices</span> &nbsp;{{ tb.idx }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">5. Cópias locais entre serviços</h2>
+  <p style="margin: 0 0 8px; color: #2B373C;">Dados que um serviço guarda de outro, sempre atualizados por evento. Nunca são editados pela API do serviço que guarda a cópia.</p>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 36%;">Coluna / tabela</th>
+      <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 20%;">Dono</th>
+      <th style="text-align: left; padding: 5px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;">Atualizada por</th>
+    </tr></thead>
+    <tbody>
+      <sc-for list="{{ copies }}" as="x" hint-placeholder-count="8">
+        <tr>
+          <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">{{ x.col }}</td>
+          <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #46545A;">{{ x.owner }}</td>
+          <td style="padding: 4px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: oklch(0.42 0.1 195);">{{ x.ev }}</td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table>
+</div>
+</doc-page>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const C = (n, t, net, nul, d = '') => ({ n, t, net, nul: nul ? 'sim' : 'não', d });
+    const T = (name, desc, cols, idx) => ({ name, desc, cols, idx: idx || '—' });
+    const S = (n, svc, db, tables) => ({ n, svc, db, tables, count: tables.length + (tables.length === 1 ? ' tabela' : ' tabelas') });
+    const ID = (p) => C('id', 'varchar(32)', 'string', false, `PK · ULID com prefixo ${p}`);
+    const USER = C('user_id', 'varchar(32)', 'string', false, 'referência lógica a identity.users');
+    const CNS = (uniq) => C('consultation_id', 'varchar(32)', 'string', false, 'referência lógica a consultation.consultations' + (uniq ? ' · UNIQUE' : ''));
+    const CR = C('created_at', 'timestamptz', 'DateTimeOffset', false, 'default now()');
+    const UP = C('updated_at', 'timestamptz', 'DateTimeOffset', false, 'atualizado pela aplicação');
+    const PROMPT = [C('prompt_version', 'varchar(20)', 'string', false, 'versão do prompt usado'), C('model', 'varchar(60)', 'string', false, 'deployment do Azure OpenAI'), C('input_tokens', 'integer', 'int', false, 'custo'), C('output_tokens', 'integer', 'int', false, 'custo')];
+
+    const common = [
+      T('outbox_messages', 'Eventos a publicar, gravados na mesma transação da mudança.', [
+        C('id', 'uuid', 'Guid', false, 'PK · vira o eventId do envelope'),
+        C('type', 'varchar(120)', 'string', false, 'nome do evento: ConsultationReady'),
+        C('routing_key', 'varchar(120)', 'string', false, 'consultation.ready.v1'),
+        C('payload', 'jsonb', 'JsonDocument', false, 'envelope completo do evento'),
+        C('occurred_at', 'timestamptz', 'DateTimeOffset', false, ''),
+        C('published_at', 'timestamptz', 'DateTimeOffset?', true, 'preenchido após o publisher confirm'),
+        C('attempts', 'smallint', 'short', false, 'default 0'),
+        C('last_error', 'varchar(500)', 'string?', true, '')
+      ], 'parcial (occurred_at) WHERE published_at IS NULL'),
+      T('inbox_messages', 'Eventos já processados, para descartar duplicados.', [
+        C('event_id', 'uuid', 'Guid', false, 'PK (com consumer)'),
+        C('consumer', 'varchar(80)', 'string', false, 'PK · nome do consumidor'),
+        C('processed_at', 'timestamptz', 'DateTimeOffset', false, 'expurgo após 14 dias')
+      ], 'PK (event_id, consumer) · (processed_at)')
+    ];
+
+    const E = (name, svc, values) => ({ name, svc, values });
+    const enums = [
+      E('UserStatus', 'identity', 'active · locked · deleted'),
+      E('LoginProvider', 'identity', 'google · apple'),
+      E('ClientKind', 'identity, privacy', 'mobile · web'),
+      E('CoursePhase', 'profile', 'y1_2 · y3_4 · y5 · y6_internship'),
+      E('AnamnesisFormat', 'profile, consultation, documentation', 'porto · soap'),
+      E('ConsentType', 'privacy', 'terms · privacy_policy · audio_processing'),
+      E('ConsentAction', 'privacy', 'granted · revoked'),
+      E('DataRequestKind', 'privacy', 'export · deletion'),
+      E('DataRequestStatus', 'privacy', 'pending · in_progress · completed · failed'),
+      E('SubscriptionStatus', 'billing', 'active · trialing · past_due · canceled · expired'),
+      E('Store', 'billing', 'none · app_store · google_play'),
+      E('QuotaEntryType', 'billing', 'reserve · commit · release'),
+      E('ConsultationSource', 'consultation', 'live · upload'),
+      E('ConsultationStatus', 'consultation', 'draft · recording · uploading · queued · processing · ready · failed'),
+      E('ClinicalSetting', 'consultation', 'ambulatory · emergency · ward · other'),
+      E('ProcessingStepKey', 'consultation', 'transcription · diarization · jargon · anamnesis · osce'),
+      E('StepState', 'consultation, transcription', 'pending · running · done · failed'),
+      E('AudioStatus', 'audio', 'pending_upload · uploaded · deleted'),
+      E('AudioDeleteReason', 'audio', 'user_preference · consultation_deleted · account_deleted · orphan_cleanup'),
+      E('LiveSessionState', 'audio', 'open · paused · ended · aborted'),
+      E('Speaker', 'transcription', 'doctor · patient · other'),
+      E('ChecklistStatus', 'assessment', 'draft · published · retired'),
+      E('ScoreComparison', 'assessment', 'above · equal · below'),
+      E('DevicePlatform', 'notification', 'ios · android · web'),
+      E('NotificationChannel', 'notification', 'push · email'),
+      E('DeliveryStatus', 'notification', 'queued · sent · failed')
+    ];
+
+    const services = [
+      S('01', 'identity-service', 'clinwise_identity', [
+        T('users', 'Conta de acesso. Não guarda dados de perfil.', [
+          ID('usr_'),
+          C('email', 'citext', 'string', false, 'UNIQUE'),
+          C('email_verified_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('password_hash', 'varchar(256)', 'string?', true, 'nulo quando a conta usa só Google ou Apple'),
+          C('status', 'text', 'UserStatus', false, "CHECK · default 'active'"),
+          C('failed_login_count', 'smallint', 'short', false, 'default 0'),
+          C('locked_until', 'timestamptz', 'DateTimeOffset?', true, 'bloqueio temporário'),
+          C('last_login_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          CR, UP
+        ], 'UNIQUE (email)'),
+        T('external_logins', 'Vínculo com Google e Apple.', [
+          ID('ext_'),
+          C('user_id', 'varchar(32)', 'string', false, 'FK → users.id'),
+          C('provider', 'text', 'LoginProvider', false, 'CHECK'),
+          C('provider_subject', 'varchar(255)', 'string', false, 'campo sub do id_token'),
+          C('email', 'citext', 'string?', true, 'e-mail informado pelo provedor'),
+          CR
+        ], 'UNIQUE (provider, provider_subject) · (user_id)'),
+        T('refresh_tokens', 'Tokens de sessão com rotação e detecção de reuso.', [
+          ID('rtk_'),
+          C('user_id', 'varchar(32)', 'string', false, 'FK → users.id'),
+          C('token_hash', 'char(64)', 'string', false, 'SHA-256 em hex · UNIQUE · o token nunca é gravado'),
+          C('family_id', 'uuid', 'Guid', false, 'mesma família em toda a rotação'),
+          C('client', 'text', 'ClientKind', false, 'CHECK'),
+          C('device_name', 'varchar(120)', 'string?', true, ''),
+          C('created_ip', 'inet', 'IPAddress?', true, ''),
+          C('expires_at', 'timestamptz', 'DateTimeOffset', false, '30 dias'),
+          C('revoked_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('replaced_by_id', 'varchar(32)', 'string?', true, 'FK → refresh_tokens.id'),
+          CR
+        ], 'UNIQUE (token_hash) · (user_id) · (family_id)')
+      ]),
+      S('02', 'profile-service', 'clinwise_profile', [
+        T('profiles', 'Dados do onboarding e do Perfil.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK · mesmo ID de identity.users'),
+          C('full_name', 'varchar(120)', 'string', false, '“Marina Souza”'),
+          C('first_name', 'varchar(60)', 'string', false, 'derivado no domínio · “Boa tarde, Marina”'),
+          C('initials', 'varchar(3)', 'string', false, '“MS”'),
+          C('school_id', 'varchar(32)', 'string?', true, 'referência lógica a catalog.schools'),
+          C('school_name', 'varchar(160)', 'string?', true, 'cópia local'),
+          C('course_phase', 'text', 'CoursePhase?', true, 'CHECK'),
+          C('target_banca_id', 'varchar(32)', 'string?', true, 'referência lógica a catalog.bancas'),
+          C('target_banca_short_name', 'varchar(20)', 'string?', true, 'cópia local · “USP-SP”'),
+          C('anamnesis_format', 'text', 'AnamnesisFormat', false, "CHECK · default 'porto'"),
+          C('timezone', 'varchar(64)', 'string', false, "IANA · default 'America/Sao_Paulo'"),
+          C('onboarding_step', 'smallint', 'short', false, '0 a 3 · default 0'),
+          C('onboarding_completed_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          CR, UP
+        ], '(target_banca_id)'),
+        T('preferences', 'Ajustes do Perfil e do passo 3 do onboarding.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK · FK → profiles.user_id'),
+          C('delete_audio_after_analysis', 'boolean', 'bool', false, 'default true'),
+          C('study_notifications_enabled', 'boolean', 'bool', false, 'default true'),
+          C('study_notifications_time', 'time', 'TimeOnly', false, "default '19:00'"),
+          UP
+        ])
+      ]),
+      S('03', 'privacy-service', 'clinwise_privacy', [
+        T('consent_documents', 'Versões publicadas dos termos.', [
+          ID('doc_'),
+          C('type', 'text', 'ConsentType', false, 'CHECK'),
+          C('version', 'varchar(20)', 'string', false, '“2026-10”'),
+          C('content_url', 'varchar(500)', 'string', false, 'texto integral versionado'),
+          C('published_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'UNIQUE (type, version)'),
+        T('consents', 'Somente inserção: uma revogação é uma linha nova, nada é sobrescrito.', [
+          ID('cst_'),
+          USER,
+          C('document_id', 'varchar(32)', 'string', false, 'FK → consent_documents.id'),
+          C('action', 'text', 'ConsentAction', false, 'CHECK'),
+          C('client', 'text', 'ClientKind', false, 'CHECK'),
+          C('ip', 'inet', 'IPAddress?', true, 'prova do aceite'),
+          C('user_agent', 'varchar(300)', 'string?', true, ''),
+          C('occurred_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], '(user_id, document_id, occurred_at DESC) · sem UPDATE nem DELETE (exceto na exclusão de conta)'),
+        T('data_requests', 'Pedidos de exportação e de exclusão da LGPD.', [
+          ID('dsr_'),
+          USER,
+          C('kind', 'text', 'DataRequestKind', false, 'CHECK'),
+          C('status', 'text', 'DataRequestStatus', false, 'CHECK'),
+          C('requested_at', 'timestamptz', 'DateTimeOffset', false, ''),
+          C('deadline_at', 'timestamptz', 'DateTimeOffset', false, 'requested_at + 15 dias'),
+          C('completed_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('export_blob_path', 'varchar(512)', 'string?', true, 'arquivo zip no Blob Storage'),
+          C('export_expires_at', 'timestamptz', 'DateTimeOffset?', true, 'validade do link SAS')
+        ], '(user_id) · (status, deadline_at)'),
+        T('data_request_confirmations', 'Confirmação de cada serviço.', [
+          C('request_id', 'varchar(32)', 'string', false, 'PK · FK → data_requests.id'),
+          C('service', 'varchar(40)', 'string', false, 'PK · “audio-service”'),
+          C('confirmed_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'PK (request_id, service)')
+      ]),
+      S('04', 'billing-service', 'clinwise_billing', [
+        T('plans', 'Planos à venda.', [
+          C('id', 'varchar(20)', 'string', false, "PK · 'free' · 'internship'"),
+          C('name', 'varchar(40)', 'string', false, '“Livre” · “Internato”'),
+          C('monthly_quota', 'smallint', 'short?', true, '3 no Livre · nulo = ilimitado'),
+          C('price_cents', 'integer', 'int', false, '3900'),
+          C('currency', 'char(3)', 'string', false, "default 'BRL'"),
+          C('active', 'boolean', 'bool', false, '')
+        ]),
+        T('subscriptions', 'Assinatura do usuário.', [
+          ID('sub_'),
+          USER,
+          C('plan_id', 'varchar(20)', 'string', false, 'FK → plans.id'),
+          C('status', 'text', 'SubscriptionStatus', false, 'CHECK'),
+          C('store', 'text', 'Store', false, "CHECK · 'none' no plano Livre"),
+          C('store_original_transaction_id', 'varchar(128)', 'string?', true, 'ID da compra na loja'),
+          C('current_period_start', 'timestamptz', 'DateTimeOffset', false, ''),
+          C('current_period_end', 'timestamptz', 'DateTimeOffset', false, 'zera a cota'),
+          C('canceled_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          CR, UP
+        ], "UNIQUE (user_id) WHERE status IN ('active','trialing','past_due')"),
+        T('quota_ledger', 'Razão de cota: o uso é a soma de amount no período.', [
+          C('id', 'bigint identity', 'long', false, 'PK'),
+          USER,
+          C('period', 'char(7)', 'string', false, "'2026-10'"),
+          CNS(false),
+          C('entry_type', 'text', 'QuotaEntryType', false, 'CHECK'),
+          C('amount', 'smallint', 'short', false, '+1 em reserve e commit · −1 em release'),
+          CR
+        ], 'UNIQUE (consultation_id, entry_type) · (user_id, period)'),
+        T('store_events', 'Webhooks recebidos das lojas.', [
+          ID('stv_'),
+          C('store', 'text', 'Store', false, 'CHECK'),
+          C('external_id', 'varchar(128)', 'string', false, 'UNIQUE · idempotência'),
+          C('event_type', 'varchar(60)', 'string', false, ''),
+          C('payload', 'jsonb', 'JsonDocument', false, 'corpo original'),
+          C('received_at', 'timestamptz', 'DateTimeOffset', false, ''),
+          C('processed_at', 'timestamptz', 'DateTimeOffset?', true, '')
+        ], 'UNIQUE (store, external_id)')
+      ]),
+      S('05', 'consultation-service', 'clinwise_consultation', [
+        T('consultations', 'Agregado Consulta: histórico, cabeçalho dos resultados e aba “Último”.', [
+          ID('cns_'),
+          USER,
+          C('source', 'text', 'ConsultationSource', false, 'CHECK'),
+          C('status', 'text', 'ConsultationStatus', false, "CHECK · default 'draft'"),
+          C('title', 'varchar(120)', 'string?', true, 'vem de AnamnesisReady · “Dor epigástrica”'),
+          C('specialty_id', 'varchar(32)', 'string', false, 'referência lógica a catalog.specialties'),
+          C('specialty_name', 'varchar(60)', 'string', false, 'cópia local'),
+          C('setting', 'text', 'ClinicalSetting', false, "CHECK · default 'ambulatory'"),
+          C('anamnesis_format', 'text', 'AnamnesisFormat', false, 'formato padrão ao abrir'),
+          C('recorded_at', 'timestamptz', 'DateTimeOffset?', true, '“14 out · 18:32”'),
+          C('duration_sec', 'integer', 'int?', true, 'CHECK ≤ 3600'),
+          C('speaker_count', 'smallint', 'short?', true, '“2 vozes”'),
+          C('med_score', 'smallint', 'short?', true, 'CHECK 0–100 · cópia local de assessment'),
+          C('audio_retained', 'boolean', 'bool', false, 'default true · false após AudioDeleted'),
+          C('failure_code', 'varchar(40)', 'string?', true, 'PROCESSING_FAILED…'),
+          C('finalized_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('ready_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          CR, UP
+        ], '(user_id, created_at DESC) · (user_id, status)'),
+        T('processing_steps', 'As cinco linhas da tela “Processando”.', [
+          C('consultation_id', 'varchar(32)', 'string', false, 'PK · FK → consultations.id'),
+          C('step', 'text', 'ProcessingStepKey', false, 'PK · CHECK'),
+          C('position', 'smallint', 'short', false, '1 a 5'),
+          C('state', 'text', 'StepState', false, "CHECK · default 'pending'"),
+          C('attempt', 'smallint', 'short', false, 'default 0'),
+          C('started_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('finished_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('error_code', 'varchar(40)', 'string?', true, '')
+        ], 'PK (consultation_id, step)'),
+        T('consultation_sagas', 'Estado da máquina de estados (saga).', [
+          C('correlation_id', 'varchar(32)', 'string', false, 'PK · = consultations.id'),
+          C('current_state', 'varchar(40)', 'string', false, '“AwaitingTranscript”…'),
+          C('step_deadline_at', 'timestamptz', 'DateTimeOffset?', true, 'tempo limite de 90 s da etapa'),
+          C('timeout_token', 'uuid', 'Guid?', true, 'ID da mensagem agendada'),
+          C('quota_reserved', 'boolean', 'bool', false, ''),
+          CR, UP
+        ], '(step_deadline_at) WHERE step_deadline_at IS NOT NULL')
+      ]),
+      S('06', 'audio-service', 'clinwise_audio', [
+        T('audio_objects', 'Metadados do arquivo no Blob Storage.', [
+          ID('aud_'),
+          CNS(true),
+          USER,
+          C('container', 'varchar(63)', 'string', false, "'consultation-audio'"),
+          C('blob_path', 'varchar(512)', 'string', false, '{userId}/{consultationId}.m4a'),
+          C('mime_type', 'varchar(40)', 'string', false, 'CHECK audio/mpeg · audio/wav · audio/mp4 · audio/webm · audio/pcm'),
+          C('size_bytes', 'bigint', 'long', false, 'CHECK ≤ 200 MB'),
+          C('duration_sec', 'integer', 'int?', true, ''),
+          C('sample_rate_hz', 'integer', 'int?', true, '16000'),
+          C('channels', 'smallint', 'short?', true, '1'),
+          C('sha256', 'char(64)', 'string?', true, 'integridade'),
+          C('status', 'text', 'AudioStatus', false, 'CHECK'),
+          C('sas_expires_at', 'timestamptz', 'DateTimeOffset?', true, 'validade da URL de upload'),
+          C('uploaded_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('deleted_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('delete_reason', 'text', 'AudioDeleteReason?', true, 'CHECK'),
+          CR
+        ], "UNIQUE (consultation_id) · (status, created_at) WHERE status = 'pending_upload'"),
+        T('live_sessions', 'Registro durável da gravação ao vivo (o estado em tempo real fica no Redis).', [
+          ID('lv_'),
+          CNS(false),
+          USER,
+          C('token_hash', 'char(64)', 'string', false, 'SHA-256 do token do WebSocket'),
+          C('state', 'text', 'LiveSessionState', false, 'CHECK'),
+          C('encoding', 'varchar(20)', 'string', false, "'pcm16' · 'webm_opus'"),
+          C('sample_rate_hz', 'integer', 'int', false, '16000'),
+          C('elapsed_ms', 'bigint', 'long', false, 'default 0 · tempo gravado sem as pausas'),
+          C('last_chunk_seq', 'integer', 'int', false, 'default 0 · ponto de retomada'),
+          C('started_at', 'timestamptz', 'DateTimeOffset', false, ''),
+          C('ended_at', 'timestamptz', 'DateTimeOffset?', true, '')
+        ], '(consultation_id) · UNIQUE (token_hash)'),
+        T('user_audio_preferences', 'Cópia local de PreferencesChanged.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK'),
+          C('delete_after_analysis', 'boolean', 'bool', false, ''),
+          UP
+        ])
+      ]),
+      S('07', 'transcription-service', 'clinwise_transcription', [
+        T('transcripts', 'Transcrição já anonimizada. O texto bruto nunca é gravado.', [
+          ID('trs_'),
+          CNS(true),
+          USER,
+          C('language', 'varchar(5)', 'string', false, "default 'pt-BR'"),
+          C('speaker_count', 'smallint', 'short', false, ''),
+          C('duration_ms', 'integer', 'int', false, ''),
+          C('asr_model', 'varchar(60)', 'string', false, 'modelo do Azure AI Speech'),
+          C('redaction_summary', 'jsonb', 'Dictionary<string,int>', false, '{"name":2,"document":1} · só contagens'),
+          C('anonymized_at', 'timestamptz', 'DateTimeOffset', false, ''),
+          CR
+        ], 'UNIQUE (consultation_id)'),
+        T('transcript_segments', 'Falas separadas por voz.', [
+          C('id', 'bigint identity', 'long', false, 'PK'),
+          C('transcript_id', 'varchar(32)', 'string', false, 'FK → transcripts.id'),
+          C('segment_key', 'varchar(32)', 'string', false, 'seg_ID · citado pelo Med-Score'),
+          C('seq', 'integer', 'int', false, 'ordem'),
+          C('speaker', 'text', 'Speaker', false, 'CHECK'),
+          C('start_ms', 'integer', 'int', false, ''),
+          C('end_ms', 'integer', 'int', false, 'CHECK > start_ms'),
+          C('text', 'text', 'string', false, 'anonimizado'),
+          C('confidence', 'real', 'float?', true, '0 a 1')
+        ], 'UNIQUE (transcript_id, seq) · UNIQUE (segment_key)'),
+        T('transcription_jobs', 'Controle de execução e de novas tentativas.', [
+          C('consultation_id', 'varchar(32)', 'string', false, 'PK · referência lógica a consultation.consultations'),
+          C('state', 'text', 'StepState', false, 'CHECK'),
+          C('attempt', 'smallint', 'short', false, 'default 0'),
+          C('speech_job_id', 'varchar(64)', 'string?', true, 'ID da transcrição em lote no Azure'),
+          C('started_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('finished_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('error_code', 'varchar(40)', 'string?', true, '')
+        ])
+      ]),
+      S('08', 'documentation-service', 'clinwise_documentation', [
+        T('anamneses', 'Uma linha por formato: Porto e SOAP são gerados juntos.', [
+          ID('ana_'),
+          CNS(false),
+          USER,
+          C('format', 'text', 'AnamnesisFormat', false, 'CHECK'),
+          C('title', 'varchar(120)', 'string', false, 'título da consulta'),
+          C('plain_text', 'text', 'string', false, 'usado pelo botão Copiar'),
+          ...PROMPT,
+          C('generated_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'UNIQUE (consultation_id, format)'),
+        T('anamnesis_sections', 'Seções exibidas na tela Anamnese.', [
+          C('anamnesis_id', 'varchar(32)', 'string', false, 'PK · FK → anamneses.id'),
+          C('key', 'varchar(40)', 'string', false, 'PK · identification · chief_complaint · hpi · ros · past_history · lifestyle | subjective · objective · assessment · plan'),
+          C('label', 'varchar(60)', 'string', false, '“HDA”'),
+          C('position', 'smallint', 'short', false, ''),
+          C('text', 'text', 'string', false, '')
+        ], 'PK (anamnesis_id, key)')
+      ]),
+      S('09', 'reasoning-service', 'clinwise_reasoning', [
+        T('hypothesis_sets', 'Hipótese principal da consulta.', [
+          ID('hyp_'),
+          CNS(true),
+          USER,
+          C('primary_short_name', 'varchar(40)', 'string', false, '“DRGE”'),
+          C('primary_name', 'varchar(160)', 'string', false, ''),
+          C('primary_icd10', 'varchar(8)', 'string', false, '“K21.9”'),
+          C('primary_probability', 'numeric(4,3)', 'decimal', false, 'CHECK 0–1 · 0.780'),
+          C('topic_id', 'varchar(32)', 'string?', true, 'referência lógica a catalog.topics'),
+          C('disclaimer', 'varchar(200)', 'string', false, ''),
+          ...PROMPT,
+          C('generated_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'UNIQUE (consultation_id)'),
+        T('hypothesis_evidence', 'Achados que sustentam a hipótese principal.', [
+          C('hypothesis_set_id', 'varchar(32)', 'string', false, 'PK · FK'),
+          C('position', 'smallint', 'short', false, 'PK'),
+          C('text', 'varchar(300)', 'string', false, '')
+        ], 'PK (hypothesis_set_id, position)'),
+        T('differential_diagnoses', 'Diagnósticos diferenciais.', [
+          C('id', 'bigint identity', 'long', false, 'PK'),
+          C('hypothesis_set_id', 'varchar(32)', 'string', false, 'FK'),
+          C('position', 'smallint', 'short', false, ''),
+          C('name', 'varchar(160)', 'string', false, ''),
+          C('icd10', 'varchar(8)', 'string?', true, ''),
+          C('probability', 'numeric(4,3)', 'decimal', false, 'CHECK 0–1'),
+          C('must_exclude', 'boolean', 'bool', false, 'selo “excluir”'),
+          C('rationale', 'text', 'string', false, 'texto exibido ao expandir')
+        ], 'UNIQUE (hypothesis_set_id, position)'),
+        T('exam_plans', 'Plano de exame físico focado.', [
+          ID('pxp_'),
+          CNS(true),
+          USER,
+          C('generated_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'UNIQUE (consultation_id)'),
+        T('exam_items', 'Itens marcáveis, agrupados por sistema.', [
+          ID('pex_'),
+          C('plan_id', 'varchar(32)', 'string', false, 'FK → exam_plans.id'),
+          C('group_title', 'varchar(60)', 'string', false, '“Sinais vitais”'),
+          C('group_position', 'smallint', 'short', false, ''),
+          C('position', 'smallint', 'short', false, ''),
+          C('label', 'varchar(160)', 'string', false, ''),
+          C('detail', 'varchar(300)', 'string', false, ''),
+          C('checked', 'boolean', 'bool', false, 'default false'),
+          C('checked_at', 'timestamptz', 'DateTimeOffset?', true, '')
+        ], '(plan_id, group_position, position)')
+      ]),
+      S('10', 'assessment-service', 'clinwise_assessment', [
+        T('checklists', 'Checklists OSCE versionados. Uma versão publicada nunca é alterada.', [
+          C('id', 'varchar(40)', 'string', false, 'PK · “osce_drge_v3”'),
+          C('code', 'varchar(40)', 'string', false, '“osce_drge”'),
+          C('version', 'integer', 'int', false, ''),
+          C('name', 'varchar(120)', 'string', false, '“Checklist OSCE · DRGE”'),
+          C('icd10_codes', 'varchar(8)[]', 'string[]', false, 'CIDs que ativam o checklist'),
+          C('specialty_id', 'varchar(32)', 'string', false, ''),
+          C('max_score', 'smallint', 'short', false, 'default 100'),
+          C('status', 'text', 'ChecklistStatus', false, 'CHECK'),
+          C('published_at', 'timestamptz', 'DateTimeOffset?', true, ''),
+          C('created_by', 'varchar(32)', 'string', false, 'usuário do backoffice'),
+          CR
+        ], 'UNIQUE (code, version) · GIN (icd10_codes)'),
+        T('checklist_items', 'Itens avaliados.', [
+          ID('itm_'),
+          C('checklist_id', 'varchar(40)', 'string', false, 'FK → checklists.id'),
+          C('position', 'smallint', 'short', false, ''),
+          C('label', 'varchar(200)', 'string', false, ''),
+          C('max_points', 'smallint', 'short', false, 'soma dos itens = max_score'),
+          C('criteria', 'text', 'string', false, 'instrução para o modelo avaliar o item'),
+          C('suggested_question', 'text', 'string', false, 'pergunta exibida quando o item é omitido')
+        ], 'UNIQUE (checklist_id, position)'),
+        T('scores', 'Med-Score da consulta.', [
+          ID('msc_'),
+          CNS(true),
+          USER,
+          C('checklist_id', 'varchar(40)', 'string', false, 'FK → checklists.id (versão usada)'),
+          C('score', 'smallint', 'short', false, 'CHECK 0–100'),
+          C('max_score', 'smallint', 'short', false, ''),
+          C('omitted_count', 'smallint', 'short', false, ''),
+          C('user_average_at_time', 'smallint', 'short?', true, 'para “Acima da sua média de 68”'),
+          C('comparison', 'text', 'ScoreComparison?', true, 'CHECK'),
+          ...PROMPT,
+          C('calculated_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'UNIQUE (consultation_id) · (user_id, calculated_at DESC)'),
+        T('score_items', 'Resultado de cada item do checklist.', [
+          C('score_id', 'varchar(32)', 'string', false, 'PK · FK → scores.id'),
+          C('checklist_item_id', 'varchar(32)', 'string', false, 'PK · FK → checklist_items.id'),
+          C('points', 'smallint', 'short', false, 'CHECK 0 ≤ points ≤ max_points'),
+          C('met', 'boolean', 'bool', false, ''),
+          C('transcript_segment_key', 'varchar(32)', 'string?', true, 'trecho que comprova o item'),
+          C('suggested_question', 'text', 'string?', true, 'personalizada para o caso')
+        ], 'PK (score_id, checklist_item_id)'),
+        T('user_score_stats', 'Média corrente do aluno, usada na comparação.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK'),
+          C('score_count', 'integer', 'int', false, ''),
+          C('score_sum', 'integer', 'int', false, ''),
+          UP
+        ])
+      ]),
+      S('11', 'study-service', 'clinwise_study', [
+        T('banca_topic_stats', 'Incidência de cada tema por banca.', [
+          C('banca_id', 'varchar(32)', 'string', false, 'PK'),
+          C('topic_id', 'varchar(32)', 'string', false, 'PK'),
+          C('share', 'numeric(5,4)', 'decimal', false, 'fatia das questões da banca'),
+          C('rank', 'smallint', 'short', false, 'ordem em “Próximos temas”'),
+          C('questions_analyzed', 'integer', 'int', false, ''),
+          C('year_from', 'smallint', 'short', false, '2019'),
+          C('year_to', 'smallint', 'short', false, '2026'),
+          UP
+        ], 'PK (banca_id, topic_id) · (banca_id, rank)'),
+        T('banca_subtopic_stats', 'Barras de recorrência dentro de um tema.', [
+          C('banca_id', 'varchar(32)', 'string', false, 'PK'),
+          C('topic_id', 'varchar(32)', 'string', false, 'PK'),
+          C('subtopic_key', 'varchar(60)', 'string', false, 'PK · “severity_scores”'),
+          C('label', 'varchar(160)', 'string', false, '“Escores de gravidade (CURB-65)”'),
+          C('share', 'numeric(5,4)', 'decimal', false, 'CHECK soma por tema = 1'),
+          C('position', 'smallint', 'short', false, '')
+        ], 'PK (banca_id, topic_id, subtopic_key)'),
+        T('pearls', '“Pérola da banca”.', [
+          ID('prl_'),
+          C('banca_id', 'varchar(32)', 'string', false, ''),
+          C('topic_id', 'varchar(32)', 'string', false, ''),
+          C('text', 'varchar(400)', 'string', false, ''),
+          C('source', 'varchar(160)', 'string?', true, 'prova e ano de referência'),
+          C('active', 'boolean', 'bool', false, ''),
+          CR
+        ], '(banca_id, topic_id) WHERE active'),
+        T('icd10_topic_map', 'Liga o CID da hipótese a um tema de estudo.', [
+          C('icd10', 'varchar(8)', 'string', false, 'PK · aceita prefixo: “J18”'),
+          C('topic_id', 'varchar(32)', 'string', false, '')
+        ]),
+        T('user_topic_history', 'Temas vistos pelo aluno nas consultas.', [
+          USER,
+          CNS(false),
+          C('topic_id', 'varchar(32)', 'string', false, ''),
+          C('icd10', 'varchar(8)', 'string', false, ''),
+          C('occurred_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], 'PK (user_id, consultation_id) · (user_id, occurred_at DESC)'),
+        T('user_study_profiles', 'Banca e tema prioritário do aluno.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK'),
+          C('target_banca_id', 'varchar(32)', 'string?', true, 'cópia de TargetBancaChanged'),
+          C('focus_topic_id', 'varchar(32)', 'string?', true, 'card “Foco” da Início'),
+          C('focus_title', 'varchar(120)', 'string?', true, '“Pneumonia e CURB-65”'),
+          UP
+        ])
+      ]),
+      S('12', 'progress-service', 'clinwise_progress', [
+        T('score_facts', 'Um fato por Med-Score calculado.', [
+          C('consultation_id', 'varchar(32)', 'string', false, 'PK'),
+          USER,
+          C('specialty_id', 'varchar(32)', 'string', false, ''),
+          C('specialty_name', 'varchar(60)', 'string', false, 'cópia local'),
+          C('score', 'smallint', 'short', false, 'CHECK 0–100'),
+          C('occurred_at', 'timestamptz', 'DateTimeOffset', false, '')
+        ], '(user_id, occurred_at DESC)'),
+        T('user_progress', 'Agregados da Início e do Perfil, recalculados a cada fato.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK'),
+          C('consultation_count', 'integer', 'int', false, '“14 consultas”'),
+          C('score_average', 'numeric(5,2)', 'decimal', false, '“68”'),
+          C('previous_period_average', 'numeric(5,2)', 'decimal?', true, 'base do “+6”'),
+          C('recent_scores', 'smallint[]', 'short[]', false, 'até 6 valores · mini-gráfico'),
+          C('best_specialty_id', 'varchar(32)', 'string?', true, ''),
+          C('best_specialty_name', 'varchar(60)', 'string?', true, '“Pediatria”'),
+          C('best_specialty_average', 'numeric(5,2)', 'decimal?', true, '“81”'),
+          UP
+        ]),
+        T('user_specialty_progress', 'Média por especialidade.', [
+          USER,
+          C('specialty_id', 'varchar(32)', 'string', false, ''),
+          C('specialty_name', 'varchar(60)', 'string', false, ''),
+          C('count', 'integer', 'int', false, ''),
+          C('average', 'numeric(5,2)', 'decimal', false, ''),
+          UP
+        ], 'PK (user_id, specialty_id)')
+      ]),
+      S('13', 'catalog-service', 'clinwise_catalog', [
+        T('schools', 'Faculdades de medicina.', [
+          ID('sch_'),
+          C('name', 'varchar(160)', 'string', false, ''),
+          C('short_name', 'varchar(40)', 'string?', true, '“UNIFESP”'),
+          C('city', 'varchar(80)', 'string', false, ''),
+          C('state', 'char(2)', 'string', false, 'UF'),
+          C('mec_code', 'integer', 'int?', true, 'código e-MEC'),
+          C('active', 'boolean', 'bool', false, '')
+        ], 'GIN (name gin_trgm_ops) · GIN (short_name gin_trgm_ops)'),
+        T('bancas', 'Instituições de residência.', [
+          ID('ban_'),
+          C('short_name', 'varchar(20)', 'string', false, 'UNIQUE · “USP-SP”'),
+          C('name', 'varchar(160)', 'string', false, ''),
+          C('state', 'char(2)', 'string?', true, 'nulo para exames nacionais'),
+          C('display_order', 'smallint', 'short', false, 'ordem dos chips'),
+          C('active', 'boolean', 'bool', false, '')
+        ], 'UNIQUE (short_name)'),
+        T('specialties', 'Especialidades.', [
+          ID('spc_'),
+          C('name', 'varchar(60)', 'string', false, '“Clínica médica”'),
+          C('display_order', 'smallint', 'short', false, ''),
+          C('active', 'boolean', 'bool', false, '')
+        ]),
+        T('topics', 'Temas de estudo.', [
+          ID('top_'),
+          C('name', 'varchar(120)', 'string', false, '“Pneumonia”'),
+          C('specialty_id', 'varchar(32)', 'string?', true, 'FK → specialties.id'),
+          C('active', 'boolean', 'bool', false, '')
+        ], '(specialty_id)')
+      ]),
+      S('14', 'notification-service', 'clinwise_notification', [
+        T('devices', 'Aparelhos registrados para push.', [
+          ID('dev_'),
+          USER,
+          C('platform', 'text', 'DevicePlatform', false, 'CHECK'),
+          C('push_token', 'varchar(512)', 'string', false, 'UNIQUE'),
+          C('hub_installation_id', 'varchar(64)', 'string', false, 'Azure Notification Hubs'),
+          C('app_version', 'varchar(20)', 'string?', true, ''),
+          C('last_seen_at', 'timestamptz', 'DateTimeOffset', false, ''),
+          CR
+        ], 'UNIQUE (push_token) · (user_id)'),
+        T('notification_settings', 'Cópia local das preferências e do fuso do aluno.', [
+          C('user_id', 'varchar(32)', 'string', false, 'PK'),
+          C('study_enabled', 'boolean', 'bool', false, ''),
+          C('study_time', 'time', 'TimeOnly', false, ''),
+          C('timezone', 'varchar(64)', 'string', false, 'IANA'),
+          UP
+        ]),
+        T('scheduled_notifications', 'Lembretes de estudo agendados.', [
+          ID('snt_'),
+          USER,
+          C('template', 'varchar(60)', 'string', false, "'study_reminder'"),
+          C('next_run_at', 'timestamptz', 'DateTimeOffset', false, ''),
+          C('payload', 'jsonb', 'JsonDocument', false, 'tema e banca do lembrete'),
+          C('active', 'boolean', 'bool', false, '')
+        ], '(next_run_at) WHERE active'),
+        T('deliveries', 'Histórico de envios.', [
+          C('id', 'bigint identity', 'long', false, 'PK'),
+          C('user_id', 'varchar(32)', 'string?', true, 'nulo para a lista de espera'),
+          C('channel', 'text', 'NotificationChannel', false, 'CHECK'),
+          C('template', 'varchar(60)', 'string', false, 'analysis_ready · analysis_failed · study_reminder · quota_exhausted · waitlist_welcome'),
+          C('reference_id', 'varchar(32)', 'string?', true, 'consultationId etc.'),
+          C('status', 'text', 'DeliveryStatus', false, 'CHECK'),
+          C('provider_message_id', 'varchar(128)', 'string?', true, ''),
+          C('error', 'varchar(300)', 'string?', true, ''),
+          CR,
+          C('sent_at', 'timestamptz', 'DateTimeOffset?', true, '')
+        ], '(user_id, created_at DESC)'),
+        T('waitlist_entries', 'Captura de e-mail da landing.', [
+          ID('wl_'),
+          C('email', 'citext', 'string', false, 'UNIQUE'),
+          C('source', 'varchar(40)', 'string', false, "default 'landing'"),
+          C('utm', 'jsonb', 'Dictionary<string,string>?', true, 'utm_source, utm_campaign…'),
+          C('consent_marketing', 'boolean', 'bool', false, ''),
+          CR,
+          C('confirmed_at', 'timestamptz', 'DateTimeOffset?', true, 'double opt-in')
+        ], 'UNIQUE (email)')
+      ])
+    ];
+
+    const X = (col, owner, ev) => ({ col, owner, ev });
+    const copies = [
+      X('profiles.school_name · target_banca_short_name', 'catalog', 'CatalogUpdated'),
+      X('consultations.specialty_name', 'catalog', 'CatalogUpdated'),
+      X('consultations.title', 'documentation', 'AnamnesisReady'),
+      X('consultations.med_score', 'assessment', 'MedScoreCalculated'),
+      X('consultations.audio_retained', 'audio', 'AudioDeleted'),
+      X('audio.user_audio_preferences', 'profile', 'PreferencesChanged'),
+      X('study.user_study_profiles.target_banca_id', 'profile', 'TargetBancaChanged'),
+      X('study.user_topic_history', 'reasoning', 'HypothesesReady'),
+      X('progress.score_facts', 'assessment', 'MedScoreCalculated'),
+      X('notification.notification_settings', 'profile', 'PreferencesChanged · ProfileUpdated')
+    ];
+    return { common, enums, services, copies };
+  }
+}
+</script>
+</body>
+</html>

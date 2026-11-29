@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  doc-page:not(:defined) { visibility: hidden; }
+  a { color: oklch(0.48 0.11 195); text-decoration: none; }
+  a:hover { color: oklch(0.38 0.11 195); text-decoration: underline; }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+
+<doc-page margin="0.75in">
+<div style="font-family: Manrope, Helvetica, sans-serif; color: #10171C; font-size: 14.5px; line-height: 1.6;">
+
+  <h1 style="margin: 0 0 6px; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">ClinWise — contrato de API do app</h1>
+  <p style="margin: 0 0 22px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Derivado das 14 telas do protótipo &middot; v0.1 &middot; outubro 2026</p>
+
+  <p style="margin: 0 0 12px; color: #2B373C;">Este documento lista os endpoints, os objetos de entrada e os de saída necessários para que o app funcione exatamente como o protótipo <a href="ClinWise App.dc.html">ClinWise App</a>. Cada endpoint indica a tela que o consome. Os exemplos usam os mesmos dados mostrados nas telas.</p>
+  <p style="margin: 0 0 12px; color: #2B373C;">No total são <strong>26 endpoints REST</strong>, <strong>1 canal WebSocket</strong> (gravação ao vivo) e <strong>1 stream SSE</strong> (progresso da análise).</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">1. Convenções</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 28%;">Item</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;">Definição</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">Base URL</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">https://api.clinwiseapp.com/v1</code></td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">Autenticação</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">JWT no header <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Authorization: Bearer &lt;accessToken&gt;</code>. Access token de 15 min, refresh token de 30 dias.</td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">Formato</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">JSON com chaves em camelCase. Datas em ISO 8601 (UTC). IDs são strings com prefixo (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">usr_</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">cns_</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ban_</code>).</td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">Paginação</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">Por cursor: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">?limit=20&amp;cursor=…</code> → resposta com <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">items</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">nextCursor</code> e <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">total</code>.</td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">Idioma</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">Textos gerados em pt-BR. O header <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Accept-Language</code> fica reservado para o futuro.</td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">Idempotência</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">Os POSTs que criam recursos aceitam o header <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Idempotency-Key</code>, o que evita consultas duplicadas quando a rede falha.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin: 18px 0 6px; font-size: 15px; font-weight: 700;">Formato de erro (todas as rotas)</h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">HTTP 422
+{
+  "error": {
+    "code": "AUDIO_TOO_LONG",
+    "message": "O áudio excede 60 minutos.",
+    "field": "durationSec"
+  }
+}</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">Códigos que o app precisa tratar: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">UNAUTHORIZED</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">PLAN_LIMIT_REACHED</code> (plano Livre: 3 consultas por mês), <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">AUDIO_TOO_LONG</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">UNSUPPORTED_FORMAT</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">NOT_READY</code> (resultado ainda em processamento) e <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">PROCESSING_FAILED</code>.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">2. Mapa tela → endpoint</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 30%;">Tela</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;">Chamadas</th>
+    </tr></thead>
+    <tbody style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;">
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">01 Boas-vindas</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">POST /auth/signup · POST /auth/login (“Já tenho conta”)</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">02 Onboarding · Perfil</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /schools?q= · PATCH /me</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">03 Onboarding · Banca</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /bancas · PATCH /me</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">04 Onboarding · Microfone</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">POST /me/consents · PATCH /me/preferences</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">05 Início</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /me/dashboard · GET /consultations</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">06 Gravação ao vivo</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">POST /consultations · WS /consultations/{id}/live · POST /consultations/{id}/finalize · DELETE /consultations/{id} (Cancelar)</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">07 Upload de áudio</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /specialties · POST /consultations · PUT &lt;uploadUrl&gt; · POST /consultations/{id}/finalize</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">08 Processando</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">SSE /consultations/{id}/events (fallback: GET /consultations/{id}/status)</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">09 Anamnese</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /consultations/{id} · GET /consultations/{id}/anamnesis?format=</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">10 Hipóteses</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /consultations/{id}/hypotheses</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">11 Med-Score</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /consultations/{id}/medscore</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">12 Exame físico</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /consultations/{id}/physical-exam · PATCH …/physical-exam/items/{itemId}</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">13 Foco na banca</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /bancas · GET /study/focus?bancaId=&amp;topicId=</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">14 Perfil</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /me · GET /me/stats · PATCH /me · PATCH /me/preferences · POST /auth/logout</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: Manrope, sans-serif; font-weight: 700; font-size: 13px;">Aba “Último”</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">GET /consultations/latest → abre a Anamnese</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">3. Enums</h2>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">AnamnesisFormat   = "porto" | "soap"
+CoursePhase       = "y1_2" | "y3_4" | "y5" | "y6_internship"
+ConsultationSource= "live" | "upload"
+ConsultationStatus= "draft" | "recording" | "uploading" | "queued"
+                  | "processing" | "ready" | "failed"
+ProcessingStepKey = "transcription" | "diarization" | "jargon"
+                  | "anamnesis" | "osce"
+StepState         = "pending" | "running" | "done" | "failed"
+Speaker           = "doctor" | "patient" | "other"
+Plan              = "free" | "internship"
+AudioMime         = "audio/mpeg" | "audio/wav" | "audio/mp4"   // MP3, WAV, M4A</pre>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">4. Autenticação e onboarding</h2>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #10171C; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">POST</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/auth/signup</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 01</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// entrada
+{
+  "email": "marina@unifesp.br",
+  "password": "••••••••",
+  "provider": "password"          // ou "google" | "apple" + "idToken"
+}
+
+// saída 201 — AuthSession
+{
+  "accessToken": "eyJ…",
+  "refreshToken": "rt_…",
+  "expiresIn": 900,
+  "user": { User },
+  "onboardingCompleted": false    // decide: tela 02 ou Início
+}</pre>
+  <p style="margin: 0 0 6px; color: #2B373C;"><strong>POST /auth/login</strong> recebe e devolve os mesmos objetos. <strong>POST /auth/refresh</strong> recebe <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">{ "refreshToken" }</code> e devolve um novo <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">AuthSession</code>. <strong>POST /auth/logout</strong> (“Sair da conta”, tela 14) recebe <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">{ "refreshToken" }</code> e responde 204.</p>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/me</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· telas 05, 14</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — User
+{
+  "id": "usr_8f2k",
+  "name": "Marina Souza",
+  "firstName": "Marina",          // “Boa tarde, Marina”
+  "initials": "MS",               // avatar
+  "email": "marina@unifesp.br",
+  "school": { "id": "sch_unifesp", "name": "UNIFESP" },
+  "coursePhase": "y6_internship",
+  "coursePhaseLabel": "6º ano · internato",
+  "targetBanca": { Banca },
+  "anamnesisFormat": "porto",
+  "plan": "free",
+  "quota": { "used": 2, "limit": 3, "resetsAt": "2026-11-01T03:00:00Z" },
+  "preferences": { Preferences },
+  "onboardingCompleted": true
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #46545A; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">PATCH</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/me</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· telas 02, 03, 14</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Atualização parcial: cada passo do onboarding envia só o que coletou. Devolve o <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">User</code> completo.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// passo 1 (tela 02)
+{ "name": "Marina Souza", "schoolId": "sch_unifesp", "coursePhase": "y6_internship" }
+
+// passo 2 (tela 03) — também usado no Perfil
+{ "targetBancaId": "ban_usp_sp", "anamnesisFormat": "porto" }</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/schools?q=unif</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 02</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — autocomplete do campo “Faculdade”
+{ "items": [ { "id": "sch_unifesp", "name": "UNIFESP", "city": "São Paulo", "state": "SP" } ] }</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/bancas</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· telas 03, 13</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — Banca[] (ordem de exibição dos chips)
+{
+  "items": [
+    { "id": "ban_usp_sp", "shortName": "USP-SP", "name": "Universidade de São Paulo", "state": "SP" },
+    { "id": "ban_enare",  "shortName": "ENARE",  "name": "Exame Nacional de Residência", "state": null },
+    { "id": "ban_unifesp","shortName": "UNIFESP","name": "Universidade Federal de São Paulo", "state": "SP" }
+  ]
+}</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">Lista estática e cacheável (header <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Cache-Control: max-age=86400</code>). O mesmo vale para <strong>GET /specialties</strong> → <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">{ items: [ { id, name } ] }</code> (Clínica médica, Pediatria, Cirurgia, GO, Preventiva).</p>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #10171C; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">POST</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/me/consents</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 04</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Registro de aceite exigido pela LGPD. A permissão de microfone é do sistema operacional; a API só guarda que o usuário leu o aviso.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// entrada
+{
+  "type": "audio_processing",     // + "terms" | "privacy_policy"
+  "version": "2026-10",
+  "acceptedAt": "2026-10-17T18:20:00Z"
+}
+// saída 201
+{ "id": "cst_91a", "type": "audio_processing", "version": "2026-10" }</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #46545A; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">PATCH</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/me/preferences</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· telas 04, 14</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// entrada e saída — Preferences
+{
+  "deleteAudioAfterAnalysis": true,      // toggle “Apagar áudio após análise”
+  "studyNotifications": { "enabled": true, "time": "19:00" }
+}</pre>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">5. Início</h2>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/me/dashboard</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 05</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Agrega o que o topo da Início mostra, para que a tela abra com uma única chamada.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200
+{
+  "greeting": { "period": "afternoon", "firstName": "Marina" },  // “Boa tarde,”
+  "medScore": {
+    "average": 68,
+    "deltaVsPrevious": 6,                 // “+6”
+    "trend": [52, 58, 55, 63, 60, 72]     // mini-gráfico, últimas 6 consultas
+  },
+  "focus": {
+    "bancaShortName": "USP-SP",
+    "topicId": "top_pneumonia",
+    "title": "Pneumonia e CURB-65"        // card “Foco USP-SP · Ver plano”
+  },
+  "quota": { "used": 2, "limit": 3 }
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations?limit=4&amp;status=ready</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 05</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — Page&lt;ConsultationSummary&gt;
+{
+  "items": [
+    {
+      "id": "cns_4h7d",
+      "title": "Dor epigástrica",
+      "specialty": { "id": "spc_cm", "name": "Clínica médica" },
+      "recordedAt": "2026-10-16T21:32:00Z",   // “ontem”: o app formata
+      "status": "ready",
+      "medScore": 72
+    }
+  ],
+  "nextCursor": "eyJvIjo0fQ",
+  "total": 14                                // “14 no total”
+}</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;"><strong>GET /consultations/latest</strong> devolve um único <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ConsultationSummary</code> (ou 404) e serve à aba “Último”.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">6. Captura do áudio</h2>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #10171C; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">POST</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· telas 06, 07</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Cria o rascunho antes de qualquer áudio. A resposta muda conforme a origem: gravação ao vivo recebe o endereço do WebSocket; upload recebe uma URL pré-assinada de storage.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// entrada
+{
+  "source": "upload",                 // "live" na tela 06
+  "specialtyId": "spc_cm",
+  "setting": "ambulatory",            // “ambulatório”
+  "anamnesisFormat": "porto",         // default = preferência do usuário
+  "file": {                           // só quando source = "upload"
+    "name": "consulta-ambulatorio-14-10.m4a",
+    "mimeType": "audio/mp4",
+    "sizeBytes": 22020096,
+    "durationSec": 1112
+  }
+}
+
+// saída 201
+{
+  "consultation": { "id": "cns_4h7d", "status": "uploading" },
+  "upload": {                         // source = "upload"
+    "url": "https://storage…/cns_4h7d.m4a?X-Sig=…",
+    "method": "PUT",
+    "headers": { "Content-Type": "audio/mp4" },
+    "expiresAt": "2026-10-17T18:47:00Z"
+  },
+  "live": null                        // source = "live" →
+                                      // { "wsUrl": "wss://…/live", "token": "lv_…",
+                                      //   "sampleRate": 16000, "encoding": "opus" }
+}</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">A barra de progresso da tela 07 vem do próprio <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">PUT</code> no storage (evento de progresso do cliente HTTP), sem passar pela API. Se o limite do plano já estiver esgotado, responde 402 <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">PLAN_LIMIT_REACHED</code>.</p>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.6 0.13 30); color: #FFFFFF; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">WS</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/live</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 06</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Alimenta a transcrição ao vivo, o contador de vozes e o estado pausado. O cliente envia o áudio em frames binários (Opus, 16 kHz, chunks de 250 ms) e mensagens de controle em JSON.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// cliente → servidor (controle)
+{ "type": "pause" }      { "type": "resume" }      { "type": "stop" }
+
+// servidor → cliente
+{ "type": "ready", "sessionId": "lv_…" }
+{ "type": "speakers", "count": 2 }                     // “2 vozes detectadas”
+{
+  "type": "segment",
+  "segmentId": "seg_31",
+  "speaker": "patient",                                // rótulo Médica / Paciente
+  "text": "Não, fica só aqui em cima. Piora quando eu deito…",
+  "startMs": 241200,
+  "isFinal": false                                     // parcial: substitui por segmentId
+}
+{ "type": "state", "state": "paused", "elapsedMs": 252000 }
+{ "type": "error", "code": "AUDIO_TOO_LONG" }</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">O timer é local, mas o cliente corrige o valor pelo <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">elapsedMs</code> que chega nas mensagens <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">state</code>. Se a conexão cair, o cliente reconecta com o mesmo <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">token</code> e retoma do último <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">startMs</code> confirmado.</p>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #10171C; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">POST</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/finalize</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· “Finalizar e analisar” / “Processar consulta”</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// entrada (opcional — permite trocar a especialidade no último instante)
+{ "specialtyId": "spc_cm" }
+
+// saída 202 — ProcessingJob
+{
+  "consultationId": "cns_4h7d",
+  "status": "queued",
+  "etaSec": 40,                         // “Leva cerca de 40 segundos”
+  "eventsUrl": "/v1/consultations/cns_4h7d/events"
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.6 0.13 30); color: #FFFFFF; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">DELETE</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· “Cancelar” (06) e histórico</span></h3>
+  <p style="margin: 0 0 12px; color: #2B373C;">Responde 204. Apaga a transcrição, o áudio e os resultados, e devolve a cota do mês quando a consulta ainda não tinha sido processada.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">7. Processamento</h2>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.6 0.13 30); color: #FFFFFF; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">SSE</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/events</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 08</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Cada evento traz a lista completa das cinco etapas que aparecem na tela 08. Com isso o cliente só redesenha a lista, sem calcular diferenças.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">event: progress
+data: {
+  "status": "processing",
+  "etaSec": 22,
+  "steps": [
+    { "key": "transcription", "label": "Transcrição",     "state": "done" },
+    { "key": "diarization",   "label": "Diarização",      "state": "done" },
+    { "key": "jargon",        "label": "Jargão técnico",  "state": "running" },
+    { "key": "anamnesis",     "label": "Anamnese Porto",  "state": "pending" },
+    { "key": "osce",          "label": "Checklist OSCE",  "state": "pending" }
+  ]
+}
+
+event: ready
+data: { "consultationId": "cns_4h7d" }     // app navega para a Anamnese
+
+event: failed
+data: { "code": "PROCESSING_FAILED", "step": "transcription", "retryable": true }</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">Fallback para quando o SSE não estiver disponível: <strong>GET /consultations/{id}/status</strong> devolve o mesmo objeto de <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">progress</code>, consultado a cada 2 s. Para o caso de o usuário sair da tela, vale também enviar um push (“Sua análise está pronta”).</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">8. Resultado da consulta</h2>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· cabeçalho das telas 09–12</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — Consultation
+{
+  "id": "cns_4h7d",
+  "title": "Dor epigástrica",               // gerado pela IA a partir da QP
+  "specialty": { "id": "spc_cm", "name": "Clínica médica" },
+  "setting": "ambulatory",
+  "source": "upload",
+  "recordedAt": "2026-10-14T21:32:00Z",     // “14 out · 18:32” (fuso local)
+  "durationSec": 1112,
+  "speakerCount": 2,                        // “2 vozes”
+  "status": "ready",
+  "availableFormats": ["porto", "soap"],
+  "medScore": 72,
+  "audioRetained": false
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/anamnesis?format=porto</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 09</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Os dois formatos são gerados no processamento, então alternar entre Porto e SOAP é instantâneo e só troca o parâmetro. O botão “Copiar” usa o campo <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">plainText</code>.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — Anamnesis
+{
+  "format": "porto",
+  "sections": [
+    { "key": "identification", "label": "Identificação",
+      "text": "J.A.S., 46 anos, masculino, motorista, natural e procedente de São Paulo." },
+    { "key": "chief_complaint", "label": "Queixa principal",
+      "text": "Queimação no estômago há 1 dia." },
+    { "key": "hpi", "label": "HDA", "text": "Dor epigástrica em queimação, início há 24 h…" },
+    { "key": "ros", "label": "ISDA", "text": "Nega disfagia, odinofagia…" },
+    { "key": "past_history", "label": "Antecedentes pessoais", "text": "…" },
+    { "key": "lifestyle", "label": "Hábitos de vida", "text": "…" }
+  ],
+  "plainText": "IDENTIFICAÇÃO\nJ.A.S., 46 anos…",
+  "generatedAt": "2026-10-14T21:33:10Z"
+}
+// format=soap → keys: subjective | objective | assessment | plan</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/hypotheses</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 10</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — Hypotheses
+{
+  "primary": {
+    "shortName": "DRGE",
+    "name": "Doença do refluxo gastroesofágico",
+    "icd10": "K21.9",
+    "probability": 0.78,                   // barra + “78%”
+    "evidence": [
+      "Queimação epigástrica pós-prandial",
+      "Piora em decúbito após refeições",
+      "Sem sinais de alarme relatados"
+    ]
+  },
+  "differentials": [
+    {
+      "name": "Síndrome coronariana aguda",
+      "probability": 0.12,
+      "mustExclude": true,                 // selo “excluir”
+      "rationale": "Dor epigástrica em homem tabagista de 46 anos exige ECG…"
+    }
+  ],
+  "disclaimer": "Hipóteses para fins de estudo."
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/medscore</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 11</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — MedScore
+{
+  "score": 72,
+  "max": 100,
+  "checklist": { "id": "osce_drge_v3", "name": "Checklist OSCE · DRGE" },
+  "userAverage": 68,                       // “Acima da sua média de 68”
+  "comparison": "above",                   // "above" | "equal" | "below"
+  "omittedCount": 2,                       // “2 itens omitidos”
+  "items": [
+    {
+      "id": "itm_1",
+      "label": "Caracterizou início, localização e irradiação",
+      "points": 20, "maxPoints": 20, "met": true,
+      "suggestedQuestion": null
+    },
+    {
+      "id": "itm_4",
+      "label": "Fatores de melhora e piora",
+      "points": 0, "maxPoints": 15, "met": false,
+      "suggestedQuestion": "Tem alguma coisa que melhora ou piora essa dor? …",
+      "transcriptRef": null                // seg_ID quando “met” = true
+    }
+  ]
+}</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">Na tela, a coluna de pontos mostra <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">+points</code> ou <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">0</code>, e <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">suggestedQuestion</code> preenche o balão que abre ao tocar num item omitido. A soma dos <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">points</code> precisa fechar com o <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">score</code>: o backend valida isso antes de responder.</p>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/physical-exam</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 12</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — PhysicalExamPlan
+{
+  "checkedCount": 3,
+  "totalCount": 7,                         // “3 de 7”
+  "groups": [
+    {
+      "title": "Sinais vitais",
+      "items": [
+        { "id": "pex_1", "label": "PA, FC, FR, temperatura e SpO₂",
+          "detail": "Taquicardia ou hipotensão mudam a prioridade do caso.",
+          "checked": true }
+      ]
+    },
+    { "title": "Abdome", "items": [ … ] },
+    { "title": "Cardiovascular", "items": [ … ] }
+  ]
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #46545A; color: #F7F8F7; padding: 2px 7px; border-radius: 4px; margin-right: 6px;">PATCH</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/consultations/{id}/physical-exam/items/{itemId}</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 12</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// entrada
+{ "checked": true }
+// saída 200
+{ "id": "pex_1", "checked": true, "checkedCount": 4, "totalCount": 7 }</pre>
+  <p style="margin: 0 0 12px; color: #2B373C;">O app marca o item antes da resposta chegar (atualização otimista) e desfaz se a chamada falhar.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">9. Estudo e perfil</h2>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/study/focus?bancaId=ban_usp_sp&amp;topicId=top_pneumonia</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 13</span></h3>
+  <p style="margin: 0 0 6px; color: #2B373C;">Sem <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">bancaId</code>, usa a banca do perfil. Sem <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">topicId</code>, usa o tema prioritário calculado a partir das últimas consultas. Ao trocar o chip de banca nessa tela, o app só refaz esta chamada; a banca do perfil não muda.</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200 — StudyFocus
+{
+  "banca": { "id": "ban_usp_sp", "shortName": "USP-SP" },
+  "topic": { "id": "top_pneumonia", "name": "Pneumonia" },
+  "subtopics": [                                   // barras de “recorrência”
+    { "label": "Achados em imagem / tomografia", "share": 0.50 },
+    { "label": "Escores de gravidade (CURB-65)", "share": 0.30 },
+    { "label": "Antibioticoterapia empírica",    "share": 0.20 }
+  ],
+  "pearl": "A USP costuma cobrar o CURB-65 pela variável esquecida…",
+  "nextTopics": [
+    { "rank": 1, "topicId": "top_asma", "name": "Asma em adultos", "share": 0.18 },
+    { "rank": 2, "topicId": "top_dpoc", "name": "DPOC exacerbada", "share": 0.14 },
+    { "rank": 3, "topicId": "top_tep",  "name": "Tromboembolismo pulmonar", "share": 0.11 }
+  ],
+  "source": { "years": "2019–2026", "questionsAnalyzed": 1840 }
+}</pre>
+
+  <h3 style="margin: 20px 0 6px; font-size: 15px; font-weight: 700;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: oklch(0.92 0.05 195); color: oklch(0.35 0.09 195); padding: 2px 7px; border-radius: 4px; margin-right: 6px;">GET</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;">/me/stats</span> <span style="font-weight: 500; color: #6B7A80; font-size: 13px;">· tela 14</span></h3>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// saída 200
+{
+  "consultationCount": 14,
+  "medScoreAverage": 68,
+  "bestSpecialty": { "id": "spc_ped", "name": "Pediatria", "average": 81 },
+  "bySpecialty": [
+    { "id": "spc_cm", "name": "Clínica médica", "average": 66, "count": 8 }
+  ]
+}</pre>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">10. Resumo dos endpoints</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 12%;">Método</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; width: 50%;">Rota</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;">Saída</th>
+    </tr></thead>
+    <tbody style="font-family: 'IBM Plex Mono', monospace; font-size: 11px;">
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">POST</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/auth/signup · /auth/login · /auth/refresh</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">AuthSession</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">POST</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/auth/logout</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">204</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET / PATCH</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/me</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">User</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">PATCH</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/me/preferences</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Preferences</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">POST</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/me/consents</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Consent</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/me/dashboard</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Dashboard</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/me/stats</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">UserStats</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/schools · /bancas · /specialties</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">listas de referência</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET / POST</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Page&lt;Summary&gt; · Draft + upload/live</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/latest</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">ConsultationSummary</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET / DELETE</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Consultation · 204</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">WS</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/live</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">segment · speakers · state</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">POST</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/finalize</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">ProcessingJob</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">SSE / GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/events · /status</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">ProcessingProgress</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/anamnesis</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Anamnesis</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/hypotheses</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">Hypotheses</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/medscore</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">MedScore</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET / PATCH</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/consultations/{id}/physical-exam[/items/{itemId}]</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">PhysicalExamPlan</td></tr>
+      <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">GET</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">/study/focus</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">StudyFocus</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">11. Requisitos que o protótipo implica</h2>
+  <ul style="margin: 0 0 12px; padding-left: 20px; color: #2B373C;">
+    <li style="margin-bottom: 6px;"><strong>Retenção de áudio:</strong> com <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">deleteAudioAfterAnalysis = true</code>, o arquivo é apagado do storage logo após o evento <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ready</code>. A transcrição e os resultados continuam guardados.</li>
+    <li style="margin-bottom: 6px;"><strong>Anonimização:</strong> nomes e documentos falados são removidos antes da etapa <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">jargon</code>. A Identificação usa só as iniciais (“J.A.S.”).</li>
+    <li style="margin-bottom: 6px;"><strong>Cota do plano Livre:</strong> é verificada em <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">POST /consultations</code> e consumida em <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">finalize</code>, para que um cancelamento não gaste consulta.</li>
+    <li style="margin-bottom: 6px;"><strong>Base de checklists OSCE e matriz de bancas:</strong> são dados curados e versionados. Cada <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">MedScore</code> guarda o <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">checklist.id</code> usado, para que a nota antiga não mude quando o checklist for atualizado.</li>
+    <li style="margin-bottom: 6px;"><strong>Fuso horário:</strong> a API devolve UTC e o app formata (“ontem”, “14 out · 18:32”) no fuso do aparelho.</li>
+  </ul>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">12. Fora do protótipo (decidir antes de implementar)</h2>
+  <ul style="margin: 0 0 12px; padding-left: 20px; color: #2B373C;">
+    <li style="margin-bottom: 6px;">Assinatura do plano Internato: checkout e webhooks da loja (App Store / Google Play) ainda não têm tela.</li>
+    <li style="margin-bottom: 6px;">Tela de “Notificações de estudo”: a linha existe no Perfil, mas a tela não foi desenhada.</li>
+    <li style="margin-bottom: 6px;">Histórico completo, com busca e filtro por especialidade, além das 4 consultas recentes da Início.</li>
+    <li style="margin-bottom: 6px;">Correção manual da anamnese pelo aluno (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">PATCH /anamnesis/sections/{key}</code>) e se ela recalcula o Med-Score.</li>
+    <li style="margin-bottom: 6px;">Exclusão de conta e exportação dos dados (direitos previstos na LGPD).</li>
+  </ul>
+</div>
+</doc-page>
+
+</x-dc>
+</body>
+</html>

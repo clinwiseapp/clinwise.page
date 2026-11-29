@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #EDEFEE; }
+  a { color: oklch(0.52 0.11 195); text-decoration: none; }
+  a:hover { color: oklch(0.42 0.11 195); }
+</style>
+</helmet>
+
+<section style="font-family: Manrope, Helvetica, sans-serif; padding: 64px 56px 48px; display: flex; flex-direction: column; gap: 36px; color: #10171C;">
+  <div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B7A80;">ClinWise &middot; jornada principal &middot; protótipo</div>
+    <h1 style="margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.05;">Da consulta à nota, em um fluxo</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #46545A; text-wrap: pretty;">Clique no celular para navegar. Gravar ou enviar áudio leva ao processamento, que avança sozinho até o resultado. Use a lista ao lado para pular direto para qualquer tela; o fluxo completo está logo abaixo.</p>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
+    <div style="border-radius: 54px; padding: 10px; background: #1E272C; box-shadow: 0 40px 80px -40px rgba(0,0,0,0.5);">
+      <dc-import name="ClinWiseScreen" screen="{{ screen }}" network="{{ network }}" on-navigate="{{ nav }}" hint-size="390px,844px"></dc-import>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px; width: 280px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599; margin-bottom: 8px;">Telas</div>
+      <sc-for list="{{ screens }}" as="s" hint-placeholder-count="14">
+        <button onClick="{{ s.onClick }}" style="font-family: inherit; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: {{ s.bg }}; color: {{ s.fg }}; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: background 160ms;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; opacity: 0.6; width: 20px;">{{ s.n }}</span>{{ s.label }}
+        </button>
+      </sc-for>
+      <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Simular rede</div>
+        <div style="display: flex; padding: 4px; background: #DCE0DE; border-radius: 12px; gap: 4px;">
+          <sc-for list="{{ nets }}" as="n" hint-placeholder-count="3">
+            <button onClick="{{ n.onClick }}" style="font-family: inherit; flex: 1; height: 36px; border: none; border-radius: 9px; background: {{ n.bg }}; color: {{ n.fg }}; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: {{ n.shadow }};">{{ n.label }}</button>
+          </sc-for>
+        </div>
+        <div style="font-size: 13px; line-height: 1.45; color: #6B7A80;">Vale para a tela 10 · Criando a conta. Em “Sem conexão”, troque para “Boa” e toque em Tentar de novo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="font-family: Manrope, Helvetica, sans-serif; padding: 48px 56px 96px; display: flex; flex-direction: column; gap: 32px; color: #10171C;">
+  <div style="display: flex; flex-direction: column; gap: 10px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B7A80;">Fluxo completo</div>
+    <h2 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.025em;">22 telas da jornada</h2>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 40px 32px;">
+    <sc-for list="{{ screens }}" as="s" hint-placeholder-count="11">
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; background: #10171C; color: #F7F8F7; padding: 4px 8px; border-radius: 6px;">{{ s.n }}</span>
+          <span style="font-size: 15px; font-weight: 700;">{{ s.label }}</span>
+          <span style="font-size: 13px; color: #8A9599;">{{ s.next }}</span>
+        </div>
+        <div style="border-radius: 50px; padding: 6px; background: #1E272C;">
+          <dc-import name="ClinWiseScreen" screen="{{ s.key }}" hint-size="390px,844px"></dc-import>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: (() => { const v = typeof localStorage !== 'undefined' && localStorage.getItem('cw-proto-screen'); return v && v !== 'onb-profile' ? v : 'welcome'; })(),
+    network: (typeof localStorage !== 'undefined' && localStorage.getItem('cw-proto-net')) || 'slow' };
+  setNet = (n) => { this.setState({ network: n }); try { localStorage.setItem('cw-proto-net', n); } catch (e) {} };
+  nav = (s) => { this.setState({ screen: s }); try { localStorage.setItem('cw-proto-screen', s); } catch (e) {} };
+  renderVals() {
+    const list = [
+      ['welcome', 'Boas-vindas · escura', '→ Passo 1'],
+      ['welcome-light', 'Boas-vindas · clara', 'comparação'],
+      ['su-name', 'Conta 1 · Nome', '→ E-mail'],
+      ['su-email', 'Conta 2 · E-mail', '→ Senha'],
+      ['su-password', 'Conta 3 · Senha', '→ Confirmação'],
+      ['su-confirm', 'Conta 4 · Confirmar senha', '→ Celular'],
+      ['su-phone', 'Conta 5 · Celular', '→ Banca'],
+      ['onboarding', 'Conta 6 · Banca', '→ Microfone'],
+      ['onb-privacy', 'Conta 7 · Microfone', '→ Criando a conta'],
+      ['account-creating', 'Conta 8 · Criando a conta', '→ Início (novo)'],
+      ['home-new', 'Início · usuário novo', '→ Gravar ou enviar'],
+      ['home', 'Início · com histórico', '→ Gravar ou enviar'],
+      ['recording', 'Gravação ao vivo · V1', '→ Processando'],
+      ['recording-v2', 'Gravação ao vivo · V2', 'Iniciar → Pausar → Concluir'],
+      ['upload', 'Upload de áudio', '→ Processando'],
+      ['processing', 'Processando', '→ Anamnese'],
+      ['anamnese', 'Anamnese Porto / SOAP', ''],
+      ['hipoteses', 'Hipóteses diagnósticas', ''],
+      ['medscore', 'Med-Score e checklist', ''],
+      ['exame', 'Exame físico sugerido', ''],
+      ['study', 'Foco na banca', ''],
+      ['profile', 'Perfil', '']
+    ];
+    const cur = this.state.screen;
+    return {
+      screen: cur, nav: this.nav, network: this.state.network,
+      nets: [['good', 'Boa'], ['slow', 'Lenta'], ['offline', 'Sem conexão']].map(([k, label]) => ({ label, onClick: () => this.setNet(k),
+        bg: this.state.network === k ? '#FFFFFF' : 'transparent', fg: this.state.network === k ? '#10171C' : '#46545A', shadow: this.state.network === k ? '0 1px 3px rgba(16,23,28,0.12)' : 'none' })),
+      screens: list.map(([key, label, next], i) => ({
+        key, label, next, n: String(i + 1).padStart(2, '0'),
+        bg: key === cur ? '#10171C' : 'transparent', fg: key === cur ? '#F7F8F7' : '#46545A',
+        onClick: () => this.nav(key)
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

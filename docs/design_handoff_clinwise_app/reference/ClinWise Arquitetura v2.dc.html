@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  doc-page:not(:defined) { visibility: hidden; }
+  a { color: oklch(0.48 0.11 195); text-decoration: none; }
+  a:hover { color: oklch(0.38 0.11 195); text-decoration: underline; }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+
+<doc-page margin="0.75in">
+<div style="font-family: Manrope, Helvetica, sans-serif; color: #10171C; font-size: 14.5px; line-height: 1.6;">
+
+  <h1 style="margin: 0 0 6px; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">ClinWise — arquitetura de microsserviços</h1>
+  <p style="margin: 0 0 22px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Um serviço por contexto &middot; .NET em AKS &middot; RabbitMQ &middot; baseado no <a href="ClinWise API.dc.html">contrato de API v0.1</a> &middot; outubro 2026</p>
+
+  <p style="margin: 0 0 12px; color: #2B373C;">O sistema se divide em <strong>14 contextos delimitados</strong>, cada um com o próprio microsserviço e o próprio banco de dados. Os serviços conversam por eventos assíncronos, e chamadas síncronas (gRPC) ficam restritas a poucos casos em que a resposta é necessária na hora. Um gateway com BFF (YARP) é a única porta de entrada dos três clientes.</p>
+  <p style="margin: 0 0 12px; color: #2B373C;">Stack definida: <strong>.NET 10</strong> em Minimal API com Result pattern em todos os serviços, <strong>RabbitMQ</strong> como mensageria, contêineres num cluster <strong>AKS</strong> e todos os recursos gerenciados no <strong>Azure</strong>, na região Brazil South. Clientes: app em <strong>React Native</strong>, aplicação web em <strong>React + Vite</strong> e landing page em <strong>Next.js</strong>.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">1. Princípios</h2>
+  <ul style="margin: 0 0 12px; padding-left: 20px; color: #2B373C;">
+    <li style="margin-bottom: 5px;"><strong>Banco por serviço.</strong> Nenhum serviço lê a tabela de outro. Dados de terceiros chegam por evento e ficam como cópia local.</li>
+    <li style="margin-bottom: 5px;"><strong>Eventos como padrão.</strong> Cada serviço publica pelo padrão <em>outbox</em> (o evento é gravado na mesma transação da mudança), o que garante que nenhum evento se perca.</li>
+    <li style="margin-bottom: 5px;"><strong>Dono único de cada rota.</strong> Cada endpoint do contrato pertence a exatamente um serviço. O BFF só monta as telas que agregam vários serviços.</li>
+    <li style="margin-bottom: 5px;"><strong>Dado sensível confinado.</strong> Só o serviço de transcrição vê o texto com dados do paciente; os demais recebem a transcrição já anonimizada.</li>
+    <li style="margin-bottom: 5px;"><strong>IA isolada por etapa.</strong> Transcrição, documentação, raciocínio e avaliação escalam e são versionados de forma independente, já que cada um tem custo e latência próprios.</li>
+  </ul>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">2. Mapa de contextos</h2>
+  <div style="break-inside: avoid; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 6px; font-size: 12px;">
+    <div style="display: flex; gap: 8px;">
+      <div style="flex: 1; border: 1px solid #DCE0DE; border-radius: 8px; padding: 8px 10px; text-align: center; background: #FFFFFF;"><strong>App</strong> <span style="color: #6B7A80;">· React Native</span></div>
+      <div style="flex: 1; border: 1px solid #DCE0DE; border-radius: 8px; padding: 8px 10px; text-align: center; background: #FFFFFF;"><strong>Web</strong> <span style="color: #6B7A80;">· React + Vite</span></div>
+      <div style="flex: 1; border: 1px solid #DCE0DE; border-radius: 8px; padding: 8px 10px; text-align: center; background: #FFFFFF;"><strong>Landing</strong> <span style="color: #6B7A80;">· Next.js</span></div>
+    </div>
+    <div style="text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #8A9599;">Azure Front Door (WAF) · HTTPS · WSS · SSE</div>
+    <div style="background: #10171C; color: #F7F8F7; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+      <strong style="white-space: nowrap; flex: none;">Gateway + BFF · YARP (.NET)</strong>
+      <span style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #B4BFC4;">AKS · JWT · rate limit · roteamento · composição de /me e /me/dashboard</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1.5fr 1fr 0.7fr; gap: 8px;">
+      <div style="border: 1px solid #DCE0DE; border-radius: 8px; padding: 8px; background: #FFFFFF; display: flex; flex-direction: column; gap: 5px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B7A80;">Conta</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">01 identity</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">02 profile</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">03 privacy</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">04 billing</div>
+      </div>
+      <div style="border: 1.5px solid oklch(0.62 0.12 195); border-radius: 8px; padding: 8px; background: oklch(0.975 0.015 195); display: flex; flex-direction: column; gap: 5px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: oklch(0.45 0.1 195);">Consulta e pipeline de IA</div>
+        <div style="background: #10171C; color: #F7F8F7; border-radius: 5px; padding: 4px 6px;">05 consultation <span style="opacity: 0.6;">· orquestra a saga</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+          <div style="background: #FFFFFF; border-radius: 5px; padding: 4px 6px;">06 audio</div>
+          <div style="background: #FFFFFF; border-radius: 5px; padding: 4px 6px;">07 transcription</div>
+          <div style="background: #FFFFFF; border-radius: 5px; padding: 4px 6px;">08 documentation</div>
+          <div style="background: #FFFFFF; border-radius: 5px; padding: 4px 6px;">09 reasoning</div>
+          <div style="background: #FFFFFF; border-radius: 5px; padding: 4px 6px;">10 assessment</div>
+        </div>
+      </div>
+      <div style="border: 1px solid #DCE0DE; border-radius: 8px; padding: 8px; background: #FFFFFF; display: flex; flex-direction: column; gap: 5px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B7A80;">Aprendizado</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">11 study</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">12 progress</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">13 catalog</div>
+      </div>
+      <div style="border: 1px solid #DCE0DE; border-radius: 8px; padding: 8px; background: #FFFFFF; display: flex; flex-direction: column; gap: 5px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B7A80;">Suporte</div>
+        <div style="background: #F3F5F4; border-radius: 5px; padding: 4px 6px;">14 notification</div>
+      </div>
+    </div>
+    <div style="background: #46545A; color: #F7F8F7; border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+      <strong style="white-space: nowrap; flex: none;">Mensageria · RabbitMQ</strong>
+      <span style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #DCE0DE;">exchange topic por contexto · fila quorum por consumidor</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; font-size: 11px;">
+      <div style="border: 1px dashed #B4BFC4; border-radius: 6px; padding: 6px; text-align: center;">PostgreSQL Flexible<br><span style="color: #6B7A80;">1 banco por serviço</span></div>
+      <div style="border: 1px dashed #B4BFC4; border-radius: 6px; padding: 6px; text-align: center;">Blob Storage<br><span style="color: #6B7A80;">áudio cifrado</span></div>
+      <div style="border: 1px dashed #B4BFC4; border-radius: 6px; padding: 6px; text-align: center;">Managed Redis<br><span style="color: #6B7A80;">sessões ao vivo</span></div>
+      <div style="border: 1px dashed #B4BFC4; border-radius: 6px; padding: 6px; text-align: center;">API Management<br><span style="color: #6B7A80;">AI gateway</span></div>
+      <div style="border: 1px dashed #B4BFC4; border-radius: 6px; padding: 6px; text-align: center;">Azure Monitor<br><span style="color: #6B7A80;">OpenTelemetry</span></div>
+    </div>
+  </div>
+  <p style="margin: 4px 0 12px; font-size: 12.5px; color: #6B7A80;">Figura 1. Contextos agrupados por domínio. A linha tracejada indica recursos gerenciados do Azure, que não são contextos de negócio.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">3. Catálogo de serviços</h2>
+  <p style="margin: 0 0 12px; color: #2B373C;">As rotas marcadas com <strong>*</strong> são novas em relação ao contrato v0.1: elas cobrem lacunas que a divisão em contextos deixou à mostra (assinatura, dispositivos para push, exportação e exclusão de conta, lista de espera da landing).</p>
+
+  <sc-for list="{{ services }}" as="s" hint-placeholder-count="14">
+    <div style="break-inside: avoid; border: 1px solid #DCE0DE; border-radius: 10px; margin: 0 0 12px; overflow: hidden;">
+      <div style="display: flex; align-items: baseline; gap: 10px; padding: 9px 14px; background: #F3F5F4; border-bottom: 1px solid #DCE0DE;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; background: #10171C; color: #F7F8F7; padding: 1px 6px; border-radius: 4px;">{{ s.n }}</span>
+        <span style="font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em;">{{ s.name }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: oklch(0.45 0.1 195);">{{ s.slug }}</span>
+        <span style="margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7A80;">{{ s.group }}</span>
+      </div>
+      <div style="padding: 10px 14px 4px; font-size: 13.5px; color: #2B373C;">{{ s.resp }}</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+        <tbody>
+          <tr><td style="width: 92px; padding: 5px 14px; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Rotas</td><td style="padding: 5px 14px 5px 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">{{ s.endpoints }}</td></tr>
+          <tr><td style="padding: 5px 14px; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Dados</td><td style="padding: 5px 14px 5px 0;">{{ s.data }}</td></tr>
+          <tr><td style="padding: 5px 14px; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Publica</td><td style="padding: 5px 14px 5px 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: oklch(0.42 0.1 195);">{{ s.pub }}</td></tr>
+          <tr><td style="padding: 5px 14px; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Consome</td><td style="padding: 5px 14px 5px 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">{{ s.sub }}</td></tr>
+          <tr><td style="padding: 5px 14px 9px; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7A80;">Stack</td><td style="padding: 5px 14px 9px 0;">{{ s.stack }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </sc-for>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">4. Fluxo principal: a saga da análise</h2>
+  <p style="margin: 0 0 10px; color: #2B373C;">O <strong>consultation-service</strong> funciona como orquestrador: guarda o estado da saga e converte os eventos de cada etapa nas cinco linhas da tela “Processando”. As etapas de IA não se conhecem entre si; cada uma reage ao evento da anterior.</p>
+  <div style="break-inside: avoid; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 14px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;">
+    <span style="background: #10171C; color: #F7F8F7; padding: 5px 8px; border-radius: 5px;">finalize</span><span style="color: #8A9599;">→</span>
+    <span style="border: 1px solid #DCE0DE; padding: 5px 8px; border-radius: 5px;">transcription <span style="color: #8A9599;">· transcrição + diarização</span></span><span style="color: #8A9599;">→</span>
+    <span style="border: 1px solid #DCE0DE; padding: 5px 8px; border-radius: 5px;">documentation <span style="color: #8A9599;">· jargão + anamnese</span></span><span style="color: #8A9599;">→</span>
+    <span style="border: 1px solid #DCE0DE; padding: 5px 8px; border-radius: 5px;">reasoning</span><span style="color: #8A9599;">→</span>
+    <span style="border: 1px solid #DCE0DE; padding: 5px 8px; border-radius: 5px;">assessment <span style="color: #8A9599;">· checklist OSCE</span></span><span style="color: #8A9599;">→</span>
+    <span style="background: oklch(0.62 0.12 195); color: #10171C; padding: 5px 8px; border-radius: 5px; font-weight: 600;">ConsultationReady</span>
+  </div>
+  <ol style="margin: 0 0 12px; padding-left: 22px; color: #2B373C;">
+    <li style="margin-bottom: 6px;"><strong>Criar:</strong> <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">POST /consultations</code> → o consultation-service cria o rascunho, reserva a cota no billing (gRPC <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ReserveQuota</code>) e pede ao audio-service a URL de upload ou a sessão ao vivo.</li>
+    <li style="margin-bottom: 6px;"><strong>Capturar:</strong> o app envia o arquivo direto ao Blob Storage (URL SAS) ou faz o stream pelo WebSocket. O audio-service publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">AudioUploaded</code> ou <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">LiveSessionEnded</code>. Na gravação ao vivo, os trechos parciais vêm do transcription-service por gRPC streaming.</li>
+    <li style="margin-bottom: 6px;"><strong>Finalizar:</strong> <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">POST …/finalize</code> confirma que o áudio chegou, publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ConsultationFinalized</code> e abre o SSE.</li>
+    <li style="margin-bottom: 6px;"><strong>Transcrever:</strong> o transcription-service lê o áudio, separa as vozes e anonimiza o texto. Publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">StepChanged</code> para as etapas transcription e diarization e, ao final, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">TranscriptReady</code>.</li>
+    <li style="margin-bottom: 6px;"><strong>Documentar:</strong> o documentation-service gera o jargão e as duas anamneses (Porto e SOAP), mais o título da consulta, e publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">AnamnesisReady</code>.</li>
+    <li style="margin-bottom: 6px;"><strong>Raciocinar:</strong> o reasoning-service gera hipóteses e o plano de exame físico e publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">HypothesesReady</code> com o CID principal. Na tela, isso aparece dentro da etapa “Checklist OSCE”.</li>
+    <li style="margin-bottom: 6px;"><strong>Avaliar:</strong> o assessment-service escolhe o checklist pelo CID, calcula o Med-Score e publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">MedScoreCalculated</code>.</li>
+    <li style="margin-bottom: 6px;"><strong>Concluir:</strong> o consultation-service marca a consulta como <em>ready</em>, publica <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ConsultationReady</code> e o SSE envia o evento <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ready</code> ao app.</li>
+    <li style="margin-bottom: 6px;"><strong>Reagir (em paralelo):</strong> o billing consome a cota, o audio apaga o arquivo se a preferência pedir, o notification envia o push, o progress atualiza as médias e o study recalcula o tema prioritário.</li>
+  </ol>
+  <h3 style="margin: 18px 0 6px; font-size: 15px; font-weight: 700;">Compensação em caso de falha</h3>
+  <p style="margin: 0 0 12px; color: #2B373C;">Um evento <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">*Failed</code> de qualquer etapa leva a consulta a <em>failed</em>, devolve a cota (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ReleaseQuota</code>) e envia <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">failed</code> pelo SSE com <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">retryable</code>. Uma nova tentativa recomeça na etapa que falhou: cada serviço é idempotente pela chave <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">consultationId + step</code>. Se uma etapa não responde no tempo limite (90 s por padrão), o orquestrador trata como falha.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">5. Catálogo de eventos</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 26%;">Evento</th>
+      <th style="text-align: left; padding: 6px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 17%;">Produtor</th>
+      <th style="text-align: left; padding: 6px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 27%;">Consumidores</th>
+      <th style="text-align: left; padding: 6px 6px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">Campos-chave</th>
+    </tr></thead>
+    <tbody>
+      <sc-for list="{{ events }}" as="e" hint-placeholder-count="20">
+        <tr>
+          <td style="padding: 5px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; vertical-align: top;">{{ e.name }}</td>
+          <td style="padding: 5px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; vertical-align: top;">{{ e.producer }}</td>
+          <td style="padding: 5px 6px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #46545A; vertical-align: top;">{{ e.consumers }}</td>
+          <td style="padding: 5px 6px; border-bottom: 1px solid #E4E8E6; vertical-align: top; color: #2B373C;">{{ e.fields }}</td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table>
+  <p style="margin: 0 0 12px; color: #2B373C;">Todos os eventos compartilham o envelope <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">eventId, type, version, occurredAt, userId, consultationId?, payload</code>. Os consumidores descartam eventos repetidos pelo <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">eventId</code>. Os contratos ficam num pacote NuGet por contexto produtor (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ClinWise.Contracts.Consultation</code>…), com versionamento semântico.</p>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">6. Chamadas síncronas permitidas</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 34%;">Origem → destino</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 30%;">Chamada gRPC</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">Por que não é evento</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">consultation → billing</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">ReserveQuota</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">O app precisa saber na hora se pode gravar (erro 402).</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">consultation → audio</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">CreateUploadTarget · OpenLiveSession</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">A URL e o token entram na resposta do próprio POST.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">audio → transcription</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">StreamPartials (bidirecional)</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">A transcrição ao vivo precisa de latência abaixo de 1 s.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">assessment → documentation</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">GetAnamnesis</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">A anamnese é grande demais para viajar no evento.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">BFF → profile, billing, progress, study</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">GetProfile · GetQuota · GetScoreSummary · GetFocusSummary</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6;">Monta <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11px;">/me</code> e <code style="font-family: 'IBM Plex Mono', monospace; font-size: 11px;">/me/dashboard</code> em paralelo, com timeout de 300 ms e resposta parcial se algum serviço falhar.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">7. Roteamento no gateway</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 55%;">Prefixo</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">Destino</th>
+    </tr></thead>
+    <tbody style="font-family: 'IBM Plex Mono', monospace; font-size: 11px;">
+      <sc-for list="{{ routes }}" as="r" hint-placeholder-count="15">
+        <tr><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6;">{{ r.prefix }}</td><td style="padding: 5px 8px; border-bottom: 1px solid #E4E8E6; color: oklch(0.42 0.1 195);">{{ r.target }}</td></tr>
+      </sc-for>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">8. Mensageria com RabbitMQ</h2>
+  <p style="margin: 0 0 12px; color: #2B373C;">O Azure não oferece RabbitMQ gerenciado. O cluster roda dentro do AKS pelo <strong>RabbitMQ Cluster Operator</strong>: 3 nós distribuídos nas zonas de disponibilidade, discos Premium SSD v2 e métricas no Prometheus.</p>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px;">
+    <thead><tr><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 26%;">Elemento</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">Definição</th></tr></thead>
+    <tbody>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Exchanges</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Uma exchange <em>topic</em> durável por contexto produtor: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">clinwise.consultation</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">clinwise.audio</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">clinwise.assessment</code>…</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Routing key</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Tipo e versão do evento: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">consultation.ready.v1</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">transcript.ready.v1</code>.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Filas</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Uma fila <em>quorum</em> por serviço consumidor e por exchange, ligada só às routing keys de que precisa. Exemplo: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">billing.consultation</code> ← <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">consultation.ready.*</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">consultation.failed.*</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">consultation.deleted.*</code>.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Novas tentativas</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Três tentativas com espera crescente (5 s, 30 s, 2 min), feitas por filas de retry com TTL que devolvem a mensagem à fila original. Depois disso, ela vai para a fila de erro do serviço (DLQ), que dispara alerta.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Ordem</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">O RabbitMQ não garante ordem entre consumidores concorrentes, e o desenho não depende dela: a máquina de estados da saga aceita eventos fora de ordem e ignora os repetidos. Onde a ordem importar, a fila usa <em>single active consumer</em>.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Outbox e inbox</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">O evento é gravado numa tabela outbox na mesma transação do EF Core e publicado com <em>publisher confirms</em>. Cada consumidor registra o eventId numa tabela inbox para descartar mensagens duplicadas.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Saga</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">A máquina de estados do consultation-service persiste no PostgreSQL. O tempo limite de 90 s por etapa usa mensagens agendadas (plugin <em>delayed message exchange</em>).</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Biblioteca</strong></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">MassTransit ou Wolverine: os dois cobrem outbox, retry, saga e agendamento sobre RabbitMQ. A partir da versão 9, o MassTransit passou a ter licença comercial; confira a licença da versão escolhida antes de adotar.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">9. Padrão de serviço .NET</h2>
+  <p style="margin: 0 0 12px; color: #2B373C;">Os 14 serviços partem do template que você já usa (Minimal API com Result pattern). A arquitetura só define como um <strong>Result</strong> vira resposta em cada fronteira, para que todos os serviços se comportem igual:</p>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 14px;">
+    <thead><tr><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 26%;">Erro do Result</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 12%;">HTTP</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 22%;">gRPC</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">Mensageria</th></tr></thead>
+    <tbody>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Validation</code></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">422</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">InvalidArgument</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Publica <em>*Failed</em> (não recuperável) e confirma a mensagem</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">NotFound</code></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">404</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">NotFound</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Publica <em>*Failed</em> e confirma a mensagem</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Conflict</code></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">409</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">FailedPrecondition</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Confirma a mensagem (estado já tratado)</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">QuotaExceeded</code></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">402</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">ResourceExhausted</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">—</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Unauthorized / Forbidden</code></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">401 / 403</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">Unauthenticated / PermissionDenied</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">—</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Transient</code></td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">503</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">Unavailable</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Lança exceção e deixa a política de retry agir</td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 0 0 12px; color: #2B373C;">O corpo HTTP segue o envelope do contrato (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">error.code</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">message</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">field</code>), com o <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">code</code> do Result (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">PLAN_LIMIT_REACHED</code>, <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">NOT_READY</code>…).</p>
+  <pre style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 1.55; background: #F3F5F4; border: 1px solid #E4E8E6; border-radius: 8px; padding: 12px 14px; margin: 6px 0 14px; white-space: pre-wrap; break-inside: avoid;">// endpoint: Result → HTTP
+app.MapPost("/consultations/{id}/finalize", async (string id, FinalizeRequest req,
+        FinalizeConsultationHandler handler, CancellationToken ct) =&gt;
+    (await handler.Handle(new FinalizeConsultation(id, req.SpecialtyId), ct))
+        .ToHttp(job =&gt; TypedResults.Accepted($"/v1/consultations/{id}/events", job)));
+
+// consumidor: Result → ack / retry / compensação (exemplo com MassTransit)
+public async Task Consume(ConsumeContext&lt;TranscriptReady&gt; ctx)
+{
+    var result = await _handler.Handle(ctx.Message, ctx.CancellationToken);
+    if (result.IsSuccess) return;                                  // ack
+    if (result.Error.IsTransient) throw new TransientException(result.Error); // retry
+    await ctx.Publish(new DocumentationFailed(ctx.Message.ConsultationId,
+        result.Error.Code, Retryable: false));                     // ack + falha na saga
+}</pre>
+  <h3 style="margin: 18px 0 6px; font-size: 15px; font-weight: 700;">Pacotes compartilhados</h3>
+  <ul style="margin: 0 0 12px; padding-left: 20px; color: #2B373C;">
+    <li style="margin-bottom: 5px;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ClinWise.BuildingBlocks</code>: conversões de Result para HTTP, gRPC e mensageria, autenticação, OpenTelemetry, outbox e inbox, health checks.</li>
+    <li style="margin-bottom: 5px;"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ClinWise.Contracts.{Contexto}</code>: os records dos eventos e os arquivos .proto que cada contexto publica. Os consumidores dependem só do pacote de contratos, nunca do domínio de outro serviço.</li>
+    <li style="margin-bottom: 5px;">Para as chamadas de IA, use <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">Microsoft.Extensions.AI</code> com o cliente do Azure OpenAI e o SDK do Azure AI Speech, isolados numa camada de infraestrutura por serviço.</li>
+  </ul>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">10. Clientes</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px;">
+    <thead><tr><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 20%;">Cliente</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 24%;">Hospedagem</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">Pontos de integração</th></tr></thead>
+    <tbody>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>App</strong><br>React Native</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">App Store e Google Play (builds no EAS ou CI próprio)</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Tokens no armazenamento seguro do aparelho. Gravação em PCM 16 kHz mono enviada pelo WebSocket (formato aceito pelo Azure AI Speech). SSE por biblioteca (o React Native não tem EventSource nativo), com o polling de <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">/status</code> como reserva. Push pelo Azure Notification Hubs.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Web</strong><br>React + Vite</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Azure Static Web Apps ou Blob Storage + Front Door</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Sessão por cookie httpOnly emitido pelo BFF. Gravação com MediaRecorder (webm/opus), convertida no audio-service. O EventSource nativo não envia o header Authorization, então o SSE usa o cookie ou um token curto de uso único.</td></tr>
+      <tr><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;"><strong>Landing</strong><br>Next.js</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Azure Static Web Apps (ou contêiner no AKS, se usar SSR)</td><td style="padding: 6px 8px; border-bottom: 1px solid #E4E8E6; vertical-align: top;">Só chama <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">POST /waitlist</code>* (notification-service) para a captura de e-mail. Não acessa os demais serviços.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">11. Infraestrutura no Azure</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px;">
+    <tbody>
+      <sc-for list="{{ platform }}" as="p" hint-placeholder-count="10">
+        <tr><td style="width: 26%; padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700; vertical-align: top;">{{ p.k }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; color: #2B373C;">{{ p.v }}</td></tr>
+      </sc-for>
+    </tbody>
+  </table>
+
+  <h2 style="margin: 34px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">12. Ordem de implantação</h2>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px;">
+    <thead><tr>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 14%;">Fase</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; width: 44%;">Serviços</th>
+      <th style="text-align: left; padding: 6px 8px; border-bottom: 1.5px solid #10171C; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">O que o app passa a fazer</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">1 · MVP</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">gateway, identity, profile, privacy, catalog, consultation, audio (upload), transcription, documentation</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">Onboarding, envio de áudio e anamnese Porto/SOAP.</td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">2 · Nota</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">reasoning, assessment, progress, audio (ao vivo)</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">Hipóteses, exame físico, Med-Score, Início com métricas e gravação ao vivo.</td></tr>
+      <tr><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-weight: 700;">3 · Banca</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">study, billing, notification</td><td style="padding: 7px 8px; border-bottom: 1px solid #E4E8E6;">Foco na banca, plano Internato, push e lembretes de estudo.</td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 0 0 12px; color: #2B373C;">Antes da fase 3 não existe controle de cota, e o consultation-service segue sem a chamada <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF1EF; padding: 1px 5px; border-radius: 4px;">ReserveQuota</code>, ligada por uma feature flag. O privacy-service entra já no MVP porque o aceite da LGPD é obrigatório desde a primeira gravação.</p>
+</div>
+</doc-page>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (n, name, slug, group, resp, endpoints, data, pub, sub, stack) => ({ n, name, slug, group, resp, endpoints, data, pub, sub, stack });
+    const services = [
+      S('01', 'Identidade e acesso', 'identity-service', 'Conta',
+        'Cadastro, login (senha, Google, Apple), emissão e rotação de JWT, logout e revogação de sessões. Chaves de assinatura guardadas no Key Vault.',
+        'POST /auth/signup · /auth/login · /auth/refresh · /auth/logout · GET /.well-known/jwks.json',
+        'PostgreSQL: credentials, refresh_tokens, oauth_links',
+        'UserRegistered · UserLoggedOut', 'UserDeletionRequested', '.NET 10 · Minimal API'),
+      S('02', 'Perfil do estudante', 'profile-service', 'Conta',
+        'Nome, faculdade, fase do curso, banca dos sonhos, padrão de anamnese, preferências e estado do onboarding.',
+        'GET / PATCH /me · PATCH /me/preferences',
+        'PostgreSQL: profiles, preferences',
+        'ProfileUpdated · TargetBancaChanged · PreferencesChanged · OnboardingCompleted', 'UserRegistered · UserDeletionRequested', '.NET 10 · Minimal API'),
+      S('03', 'Consentimento e privacidade', 'privacy-service', 'Conta',
+        'Registro auditável dos aceites (LGPD) e das versões dos termos. Recebe os pedidos de exportação e de exclusão de conta e coordena a remoção dos dados em todos os serviços.',
+        'POST /me/consents · GET /me/consents* · POST /me/data-export* · DELETE /me*',
+        'PostgreSQL somente de inserção: consents, deletion_requests',
+        'ConsentGranted · ConsentRevoked · UserDeletionRequested', 'UserDataDeleted (confirmação de cada serviço)', '.NET 10 · Minimal API'),
+      S('04', 'Planos e cota', 'billing-service', 'Conta',
+        'Plano (Livre ou Internato), cota mensal de consultas com reserva, consumo e devolução, e integração com App Store e Google Play.',
+        'GET /me/subscription* · POST /billing/webhooks/{store}* · gRPC ReserveQuota / CommitQuota / ReleaseQuota',
+        'PostgreSQL: subscriptions, quota_ledger',
+        'SubscriptionChanged · QuotaExhausted', 'ConsultationReady · ConsultationFailed · ConsultationDeleted · UserRegistered', '.NET 10 · Minimal API'),
+      S('05', 'Consulta', 'consultation-service', 'Consulta',
+        'Dono do agregado Consulta: rascunho, status, metadados, histórico e exclusão. Orquestra a saga de processamento e transmite o progresso por SSE.',
+        'GET / POST /consultations · GET /consultations/latest · GET / DELETE /consultations/{id} · POST …/finalize · GET …/status · SSE …/events',
+        'PostgreSQL: consultations, processing_steps, saga_state',
+        'ConsultationCreated · ConsultationFinalized · ConsultationReady · ConsultationFailed · ConsultationDeleted',
+        'AudioUploaded · LiveSessionEnded · StepChanged · TranscriptReady · AnamnesisReady · HypothesesReady · MedScoreCalculated · *Failed', '.NET 10 · Minimal API'),
+      S('06', 'Captura de áudio', 'audio-service', 'Consulta',
+        'Gera URLs SAS de upload no Blob Storage, mantém a sessão WebSocket da gravação ao vivo, guarda o áudio cifrado e o apaga conforme a preferência do aluno.',
+        'WS /consultations/{id}/live · gRPC CreateUploadTarget / OpenLiveSession',
+        'Azure Blob Storage Brazil South (cifrado, chave no Key Vault) · Redis: sessões ao vivo · PostgreSQL: audio_objects',
+        'AudioUploaded · LiveSessionEnded · AudioDeleted', 'ConsultationCreated · ConsultationReady · ConsultationDeleted · PreferencesChanged', '.NET 10 · Minimal API · WebSocket no Kestrel'),
+      S('07', 'Transcrição', 'transcription-service', 'Consulta',
+        'Fala para texto, separação médico/paciente e anonimização (remove nomes e documentos). É o único serviço que tem acesso ao texto bruto com dados do paciente.',
+        'gRPC StreamPartials (gravação ao vivo) · sem rota pública',
+        'PostgreSQL: transcripts e segments já anonimizados · o texto bruto fica só em memória',
+        'StepChanged · TranscriptReady · TranscriptionFailed', 'ConsultationFinalized · ConsultationDeleted', '.NET 10 · Azure AI Speech (tempo real e lote, com diarização)'),
+      S('08', 'Documentação clínica', 'documentation-service', 'Consulta',
+        'Converte a linguagem leiga em jargão técnico e gera a anamnese nos formatos Porto e SOAP, além do título da consulta.',
+        'GET /consultations/{id}/anamnesis?format= · gRPC GetAnamnesis',
+        'PostgreSQL: anamneses (format, sections em jsonb, prompt_version)',
+        'StepChanged · AnamnesisReady · DocumentationFailed', 'TranscriptReady · ConsultationDeleted', '.NET 10 · Azure OpenAI via Microsoft.Extensions.AI'),
+      S('09', 'Raciocínio clínico', 'reasoning-service', 'Consulta',
+        'Hipótese principal, diferenciais com probabilidade e sinalização de “excluir”, e o plano de exame físico focado, com o estado de cada item marcado pelo aluno.',
+        'GET …/hypotheses · GET …/physical-exam · PATCH …/physical-exam/items/{itemId}',
+        'PostgreSQL: hypotheses, exam_plans, exam_item_checks',
+        'HypothesesReady · ReasoningFailed', 'AnamnesisReady · ConsultationDeleted', '.NET 10 · Azure OpenAI via Microsoft.Extensions.AI'),
+      S('10', 'Avaliação OSCE', 'assessment-service', 'Consulta',
+        'Mantém os checklists OSCE versionados, escolhe o checklist pelo diagnóstico, calcula o Med-Score item a item e gera a pergunta sugerida para cada omissão. Guarda a média do aluno para a comparação.',
+        'GET /consultations/{id}/medscore · admin: POST /checklists*',
+        'PostgreSQL: checklists (versionados), scores, score_items',
+        'StepChanged · MedScoreCalculated · ChecklistPublished · AssessmentFailed', 'HypothesesReady · ConsultationDeleted', '.NET 10 · Azure OpenAI via Microsoft.Extensions.AI'),
+      S('11', 'Inteligência de banca', 'study-service', 'Aprendizado',
+        'Matriz de incidência por banca e tema, pérolas, ranking dos próximos temas e o tema prioritário de cada aluno, calculado a partir dos diagnósticos recentes.',
+        'GET /study/focus · gRPC GetFocusSummary',
+        'PostgreSQL: banca_topic_matrix, pearls, user_topic_history',
+        'StudyFocusChanged', 'HypothesesReady · TargetBancaChanged · ConsultationDeleted · CatalogUpdated', '.NET 10 · Minimal API'),
+      S('12', 'Progresso', 'progress-service', 'Aprendizado',
+        'Modelo de leitura das métricas: média do Med-Score, variação, tendência das últimas consultas, total de consultas e desempenho por especialidade.',
+        'GET /me/stats · gRPC GetScoreSummary',
+        'PostgreSQL: user_score_facts, aggregates',
+        '—', 'MedScoreCalculated · ConsultationDeleted', '.NET 10 · Minimal API'),
+      S('13', 'Catálogo de referência', 'catalog-service', 'Aprendizado',
+        'Listas estáveis de faculdades, bancas, especialidades e temas, com cache longo.',
+        'GET /schools · GET /bancas · GET /specialties',
+        'PostgreSQL: schools, bancas, specialties, topics',
+        'CatalogUpdated', '—', '.NET 10 · Minimal API'),
+      S('14', 'Notificações', 'notification-service', 'Suporte',
+        'Push (“Sua análise está pronta”), lembretes de estudo no horário escolhido e e-mails transacionais.',
+        'POST /me/devices* · DELETE /me/devices/{id}* · POST /waitlist* (landing)',
+        'PostgreSQL: devices, schedules, deliveries',
+        '—', 'ConsultationReady · ConsultationFailed · StudyFocusChanged · PreferencesChanged · QuotaExhausted', '.NET 10 · Azure Notification Hubs · Azure Communication Services (e-mail)')
+    ];
+    const E = (name, producer, consumers, fields) => ({ name, producer, consumers, fields });
+    const events = [
+      E('UserRegistered', 'identity', 'profile, billing', 'userId, email, provider'),
+      E('TargetBancaChanged', 'profile', 'study', 'userId, bancaId'),
+      E('PreferencesChanged', 'profile', 'audio, notification', 'userId, deleteAudioAfterAnalysis, studyNotifications'),
+      E('ConsentGranted', 'privacy', 'audio', 'userId, type, version'),
+      E('UserDeletionRequested', 'privacy', 'todos', 'userId, requestId, deadline'),
+      E('ConsultationCreated', 'consultation', 'audio', 'consultationId, source, specialtyId'),
+      E('AudioUploaded', 'audio', 'consultation', 'consultationId, objectKey, durationSec, mimeType'),
+      E('LiveSessionEnded', 'audio', 'consultation', 'consultationId, objectKey, durationSec'),
+      E('ConsultationFinalized', 'consultation', 'transcription', 'consultationId, objectKey, anamnesisFormat'),
+      E('StepChanged', 'transcription, documentation, assessment', 'consultation', 'consultationId, step, state'),
+      E('TranscriptReady', 'transcription', 'documentation', 'consultationId, transcriptId, speakerCount'),
+      E('AnamnesisReady', 'documentation', 'reasoning, consultation', 'consultationId, title, formats'),
+      E('HypothesesReady', 'reasoning', 'assessment, study, consultation', 'consultationId, primaryIcd10, topicId'),
+      E('MedScoreCalculated', 'assessment', 'consultation, progress', 'consultationId, score, checklistId, specialtyId'),
+      E('ConsultationReady', 'consultation', 'billing, audio, notification', 'consultationId, userId'),
+      E('ConsultationFailed', 'consultation', 'billing, notification', 'consultationId, step, code, retryable'),
+      E('ConsultationDeleted', 'consultation', 'audio, transcription, documentation, reasoning, assessment, progress, study, billing', 'consultationId, wasProcessed'),
+      E('AudioDeleted', 'audio', 'consultation', 'consultationId, reason'),
+      E('SubscriptionChanged', 'billing', 'notification', 'userId, plan, quotaLimit'),
+      E('StudyFocusChanged', 'study', 'notification', 'userId, topicId, bancaId')
+    ];
+    const R = (prefix, target) => ({ prefix, target });
+    const routes = [
+      R('/auth/*', 'identity-service'),
+      R('GET /me · GET /me/dashboard', 'BFF (composição)'),
+      R('PATCH /me · /me/preferences', 'profile-service'),
+      R('/me/consents · /me/data-export · DELETE /me', 'privacy-service'),
+      R('/me/subscription · /billing/*', 'billing-service'),
+      R('/me/stats', 'progress-service'),
+      R('/me/devices', 'notification-service'),
+      R('/schools · /bancas · /specialties', 'catalog-service'),
+      R('/consultations · /consultations/{id} · …/finalize · …/status · …/events', 'consultation-service'),
+      R('WS …/live', 'audio-service'),
+      R('…/anamnesis', 'documentation-service'),
+      R('…/hypotheses · …/physical-exam/*', 'reasoning-service'),
+      R('…/medscore', 'assessment-service'),
+      R('/study/*', 'study-service'),
+      R('/waitlist', 'notification-service')
+    ];
+    const P = (k, v) => ({ k, v });
+    const platform = [
+      P('Borda', 'Azure Front Door Premium com WAF, TLS e CDN (serve também a landing e a aplicação web). O tráfego da API entra no AKS pelo Application Gateway for Containers.'),
+      P('Gateway e BFF', 'YARP em .NET dentro do cluster: valida o JWT pelas chaves do identity-service, aplica rate limit, roteia, monta /me e /me/dashboard e repassa WebSocket e SSE sem buffer.'),
+      P('Cluster', 'AKS em Brazil South com zonas de disponibilidade e três node pools: system, apps e ai-workers. Workload Identity para acessar Key Vault, Blob e PostgreSQL sem segredos no código. Istio gerenciado do AKS para mTLS entre serviços.'),
+      P('Imagens e deploy', 'Azure Container Registry, um chart Helm por serviço e GitOps com Flux ou Argo CD. Pipeline de CI independente por serviço, no GitHub Actions ou no Azure DevOps.'),
+      P('Dados', 'Azure Database for PostgreSQL Flexible Server, com um banco e um usuário por serviço; os serviços de maior carga podem migrar depois para servidores próprios. Azure Managed Redis para as sessões ao vivo e o rate limit. Blob Storage com regra de ciclo de vida que apaga áudio órfão após 24 h.'),
+      P('IA', 'Azure AI Speech para transcrição e diarização. Azure OpenAI para jargão, anamnese, hipóteses e avaliação, atrás do Azure API Management como AI gateway: cota de tokens por serviço, custo por consulta e roteamento entre deployments. Verifique a disponibilidade dos modelos em Brazil South; se for preciso usar outra região, registre a transferência internacional de dados na política de privacidade (LGPD).'),
+      P('Segredos', 'Azure Key Vault com o driver CSI. Nenhuma connection string em variável de ambiente ou no repositório.'),
+      P('Observabilidade', 'OpenTelemetry .NET exportando para o Azure Monitor (Application Insights), com o consultationId como identificador de correlação. Managed Prometheus e Managed Grafana para métricas do cluster e do RabbitMQ. Meta de 40 s por análise e alerta de custo de IA por consulta.'),
+      P('Escala', 'HPA por CPU nos serviços HTTP. KEDA com o scaler de RabbitMQ (tamanho da fila) nos serviços de IA. O audio-service escala pelo número de conexões WebSocket abertas.'),
+      P('LGPD', 'Todos os dados em Brazil South, cifrados em repouso. Só o transcription-service vê o texto bruto. A exclusão de conta é distribuída a todos os serviços, e cada um confirma ao privacy-service.')
+    ];
+    return { services, events, routes, platform };
+  }
+}
+</script>
+</body>
+</html>

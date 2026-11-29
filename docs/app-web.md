@@ -9,16 +9,23 @@ portados de lá.
 
 ## Rotas
 
-| Rota | O quê | Tela do protótipo |
+O visual do app segue o handoff de design em `docs/design_handoff_clinwise_app/` (README e
+`design/ClinWise Web.dc.html`): Manrope, sidebar escura, só tema claro. Os tokens estão no
+`tailwind.config.ts` (`line`, `tone`, `night`, `teal`, `warn`, `positive`) e as peças em `components/app/ui.tsx`.
+
+| Rota | O quê | Tela do protótipo web |
 |---|---|---|
 | `/` | landing | — |
-| `/entrar` | login | bottom sheet de login |
-| `/cadastro` (`#email=` da landing; `?etapa=banca` na retomada) | cadastro em etapas | 03–10 |
-| `/inicio` | Início | 11–12 |
-| `/gravar` · `/enviar` | gravar no navegador · enviar arquivo | 14 · 15 |
-| `/consultas/[id]/processando` | progresso | 16 |
-| `/consultas/[id]` | resultado (4 abas) | 17–20 |
-| `/estudo` · `/perfil` | foco na banca · perfil | 21 · 22 |
+| `/entrar` | login | 1 · Entrar |
+| `/cadastro` (`#email=` da landing; `?etapa=banca` na retomada) | cadastro em etapas (ainda placeholder) | mobile 03–10 |
+| `/inicio` | Início | 2 · Início |
+| `/nova` (`?especialidade=`) | especialidade, gravar ou enviar arquivo | 3 · Nova consulta |
+| `/gravar` (`?especialidade=`) | gravação no navegador | 4 · Gravação |
+| `/enviar` | redireciona para `/nova` | — |
+| `/consultas/[id]/processando` | progresso | 5 · Processando |
+| `/consultas/[id]` | resultado (Anamnese, Hipóteses, Exame físico + Med-Score ao lado) | 6 · Resultado |
+| `/historico` | histórico com busca e filtro | 7 · Histórico |
+| `/estudo` · `/perfil` | foco na banca · perfil | 8 · 9 |
 
 `app/(product)` tem os providers (React Query e sessão) e fica fora do índice de busca.
 `app/(product)/(app)` é a área logada (`AppShell`).
@@ -64,11 +71,89 @@ navegador ──► /api/auth/{login,signup,refresh,logout}  (route handler, BFF
 | `API_URL` | build (rewrite) **e** runtime (BFF) | não vai ao navegador (não é segredo) |
 | `STORAGE_ORIGIN` | build (CSP `connect-src`) | sim (aparece no header) |
 
-Na Vercel, aponte *Preview* para a homologação e *Production* para a produção. Os *Preview deployments* de
+Na Vercel, aponte *Preview* para a homologação e *Production* para a produção (passo a passo em
+"Deploy na Vercel", abaixo). Os *Preview deployments* de
 um repositório público ficam acessíveis por URL.
 
 **Nunca no front nem na Vercel:** chave do Storage, chave privada do JWT, chaves do Azure OpenAI e do Speech,
 senha do Postgres. Elas ficam só nos *secrets* do Container App.
+
+## Deploy na Vercel: variáveis de ambiente
+
+> Este repositório é público: aqui ficam só nomes e exemplos. Os **valores reais** de cada ambiente estão em
+> `clinwise.docs/homologacao-azure-2026-11.md` (seção 13).
+
+### Por que as variáveis importam duas vezes
+
+```
+git push ──► Vercel faz o BUILD (next build) ──► deploy no ar (EXECUÇÃO: route handlers, middleware)
+              lê NEXT_PUBLIC_*, API_URL e          lê API_URL a cada login/refresh (BFF)
+              STORAGE_ORIGIN e grava no pacote
+```
+
+- **No build:** o `next.config.mjs` grava o rewrite `/api/v1/* → API_URL` e o CSP (com `STORAGE_ORIGIN`). As
+  `NEXT_PUBLIC_*` entram no JavaScript do navegador.
+- **Na execução:** o BFF (`app/api/auth/[action]/route.ts`) lê `API_URL` a cada chamada.
+- **Consequência:** criar ou alterar uma variável **não muda o site que já está no ar**. É preciso um **build novo**
+  (Redeploy ou novo push).
+
+### Secret ou Config?
+
+Ao adicionar uma variável (*Settings → Environment Variables → Add*), a Vercel pergunta o tipo:
+
+| Tipo | Quando usar | Neste projeto |
+|---|---|---|
+| **Config** | Valores não sensíveis; continuam legíveis para quem tem acesso ao projeto | `API_URL`, `STORAGE_ORIGIN`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FEATURES` |
+| **Secret** | Senhas, chaves de API e tokens; o valor nunca mais aparece depois de salvo | Nenhuma por enquanto. No futuro, por exemplo, uma chave compartilhada entre o BFF e a API (nunca com `NEXT_PUBLIC_`) |
+
+Os dois tipos funcionam igual no build e na execução. A diferença é só se dá para ver o valor depois.
+
+**Regra de ouro:** uma variável `NEXT_PUBLIC_*` **nunca** pode ser Secret nem conter segredo, porque ela vai para o
+JavaScript que qualquer visitante baixa.
+
+### Passo a passo
+
+1. *Vercel → projeto → **Settings → Environment Variables** → Add Environment Variable*.
+2. Para cada linha da tabela abaixo:
+   - **Type:** Config.
+   - **Key:** o nome exato, em maiúsculas e sem espaços. O `CLIENT_KEY…` que aparece no campo é só um exemplo.
+   - **Value:** sem aspas e sem barra no fim.
+   - **Environments:** conforme a tabela.
+   - **Note** (opcional): de onde vem o valor (ex.: "API de homologação, Container App").
+
+   | Key | Exemplo de valor | Environments |
+   |---|---|---|
+   | `API_URL` | `https://<api>/v1` | Production e Preview |
+   | `STORAGE_ORIGIN` | `https://<conta>.blob.core.windows.net` | Production e Preview |
+   | `NEXT_PUBLIC_SITE_URL` | `https://www.<dominio>` | Production |
+   | `NEXT_PUBLIC_FEATURES` (opcional) | `nota,banca` (padrão) | Production e Preview |
+
+3. **Save** em cada uma.
+4. **Redeploy:** *Deployments* → último deploy → **⋯ → Redeploy**. Espere o status **Ready**, que leva cerca de 1 a 2 min.
+   Para o *Preview*, um push em outra branch já gera o build com as variáveis.
+
+### Como conferir
+
+```bash
+SITE=https://www.<dominio>
+curl -s $SITE/api/v1/bancas | head -c 120                                   # JSON {"value":{"items":[…
+curl -s -D - -o /dev/null $SITE/ | grep -io "connect-src[^;]*"             # deve incluir a origem do storage
+curl -s -X POST $SITE/api/auth/refresh -H "Origin: $SITE"                   # {"title":"Unauthorized"…} (sem cookie: esperado)
+```
+Na tela `/entrar`, um login com senha errada deve mostrar "E-mail ou senha incorretos." (resposta 401 da API).
+
+### Diagnóstico
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| `POST /api/auth/login` → **502** | `API_URL` ausente na execução, ou a Vercel não alcança a API (URL errada, sem `https`, API fora do ar) | Conferir o valor; abrir `<API_URL sem /v1>/v1/health` no navegador; Redeploy |
+| `/api/v1/*` → **404** com a página do Next | O build foi feito **sem** `API_URL` (rewrite não gravado) | Conferir se a variável está no ambiente certo (Production/Preview) e fazer Redeploy |
+| `connect-src 'self'` sem o storage | Build sem `STORAGE_ORIGIN` | Igual ao anterior |
+| Login 403 `Forbidden` | POST sem `Origin` do próprio site (chamada de fora ou proxy que remove o header) | Normal para chamadas de fora; no navegador não acontece |
+| Upload do áudio falha com erro de rede no navegador | Falta CORS no Blob Storage para o domínio do site | Pendência 1 abaixo |
+
+**Ocorrido em 28/11/2026:** a primeira publicação do app web foi ao ar sem as variáveis. O login dava 502 e
+`/api/v1/bancas`, 404. A solução foi cadastrar as variáveis como **Config** e fazer o **Redeploy**.
 
 ## Pendências para o app funcionar de ponta a ponta
 
@@ -94,15 +179,16 @@ senha do Postgres. Elas ficam só nos *secrets* do Container App.
 4. **Páginas `/termos` e `/privacidade`:** o consentimento LGPD do cadastro depende delas.
 5. **CSP com nonce** no lugar de `'unsafe-inline'` em `script-src`.
 
-## Telas a portar do mobile
+## Diferenças em relação ao protótipo web
 
-Prontas: `/entrar` e o topo da `/inicio`. As outras rotas têm um `ScreenPlaceholder`.
-
-Ao portar, lembre que:
-- o `Alert.alert` vira diálogo próprio;
-- na gravação, a duração vem do recorder, porque o webm do MediaRecorder costuma informar `Infinity`;
-- vale avisar no `beforeunload` durante a gravação e usar a Wake Lock API;
-- o microfone exige HTTPS (ou `localhost`).
+- **Sem transcrição ao vivo na gravação:** a API só transcreve depois de finalizar. O cartão da direita
+  mostra dicas no lugar das falas, e o subtítulo do timer mostra o microfone em uso.
+- **Sem coluna de duração** na Início e no Histórico: `GET /consultations` não devolve `durationSec` no resumo.
+- **Banca dos sonhos** é trocada num diálogo no Perfil: os chips do Foco na banca não alteram o perfil (regra da API).
+- **"Esqueci a senha"** vira um aviso: ainda não há recuperação de senha na API.
+- **Foto do login:** pendente. O painel usa um gradiente sobre ink (ver o comentário em `app/(product)/entrar/page.tsx`).
+- Abaixo de 768px a sidebar vira barra no topo e navegação inferior (o protótipo não cobre).
+- Ainda falta portar o cadastro (`/cadastro`, telas mobile 03–10).
 
 ## Como foi verificado (28/11/2026)
 

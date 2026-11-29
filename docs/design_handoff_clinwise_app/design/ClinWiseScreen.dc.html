@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+  body { margin: 0; }
+  a { color: oklch(0.52 0.11 195); text-decoration: none; }
+  a:hover { color: oklch(0.42 0.11 195); }
+  [data-cw-scroll]::-webkit-scrollbar, [data-cw-hscroll]::-webkit-scrollbar { display: none; }
+  @keyframes cw-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  @keyframes cw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  @keyframes cw-ring { from { stroke-dashoffset: 100; } }
+  @keyframes cw-spin { to { transform: rotate(360deg); } }
+  @keyframes cw-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+</style>
+</helmet>
+
+<div style="width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: #F7F8F7; color: #10171C; font-family: Manrope, Helvetica, sans-serif; display: flex; flex-direction: column; position: relative;">
+
+  <sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 0; background: #10171C;">
+      <image-slot id="cw-onb-welcome-photo" shape="rect" placeholder="Foto: estudante de medicina de jaleco, sorrindo para o celular, ambulatório com luz natural"></image-slot>
+      <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(16,23,28,0.55) 0%, rgba(16,23,28,0.05) 22%, rgba(16,23,28,0.15) 42%, rgba(16,23,28,0.82) 62%, #10171C 82%);"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWelcomeLight }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 0; background: #F7F8F7;">
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 58%;"><image-slot id="cw-onb-welcome-photo" shape="rect" placeholder="Foto: estudante de medicina de jaleco, sorrindo para o celular, ambulatório com luz natural"></image-slot></div>
+      <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(247,248,247,0.7) 0%, rgba(247,248,247,0) 18%, rgba(247,248,247,0.1) 34%, rgba(247,248,247,0.9) 52%, #F7F8F7 60%);"></div>
+    </div>
+  </sc-if>
+
+  <div style="height: 50px; flex: none; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; position: relative; z-index: 1; color: {{ sbColor }}; pointer-events: none;">
+    <span>9:41</span>
+    <div style="display: flex; gap: 5px; align-items: center;">
+      <div style="width: 16px; height: 10px; display: flex; align-items: flex-end; gap: 2px;">
+        <div style="width: 3px; height: 4px; background: currentColor; border-radius: 1px;"></div>
+        <div style="width: 3px; height: 6px; background: currentColor; border-radius: 1px;"></div>
+        <div style="width: 3px; height: 8px; background: currentColor; border-radius: 1px;"></div>
+        <div style="width: 3px; height: 10px; background: currentColor; border-radius: 1px;"></div>
+      </div>
+      <div style="width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; padding: 1.5px; box-sizing: border-box;"><div style="width: 70%; height: 100%; background: currentColor; border-radius: 1px;"></div></div>
+    </div>
+  </div>
+
+  <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: none; padding: 4px 20px 0; display: flex; flex-direction: column; gap: 14px; border-bottom: 1px solid #E4E8E6; background: #F7F8F7;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <button onClick="{{ goHome }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Início</button>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8A9599; white-space: nowrap; flex: none;">14 out &middot; 18:32</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">Dor epigástrica</div>
+        <div style="font-size: 14px; color: #46545A;">Clínica médica &middot; ambulatório &middot; 2 vozes</div>
+      </div>
+      <div style="display: flex; gap: 4px; margin: 0 -4px;">
+        <sc-for list="{{ resTabs }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.onClick }}" style="font-family: inherit; flex: 1; background: none; border: none; border-bottom: 2px solid {{ t.line }}; padding: 10px 0 12px; font-size: 14px; font-weight: 700; color: {{ t.fg }}; cursor: pointer; transition: color 160ms, border-color 160ms;">{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div data-cw-scroll="1" style="flex: 1; min-height: 0; overflow-y: auto; position: relative; z-index: 1; scrollbar-width: none; pointer-events: {{ scrollPE }};">
+
+    <sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 8px 24px 26px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; color: #F7F8F7; pointer-events: none;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
+            <polyline points="22,28 38,74 50,48" stroke="#F7F8F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline points="50,48 62,74 78,28" stroke="#16BBBC" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          </svg>
+          <span style="font-size: 19px; font-weight: 800; letter-spacing: -0.03em;">ClinWise</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #16BBBC;">Para estudantes de medicina</div>
+            <div style="font-size: 36px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; text-wrap: pretty;">Grave a consulta. Receba a anamnese e a sua nota.</div>
+            <div style="font-size: 16px; line-height: 1.5; color: #DCE0DE;">Feito para quem treina anamnese para a prova prática.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <sc-for list="{{ welcomeSteps }}" as="w" hint-placeholder-count="3">
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(247,248,247,0.22); background: rgba(16,23,28,0.35);">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #16BBBC;">{{ w.n }}</div>
+                <div style="font-size: 14px; font-weight: 700;">{{ w.short }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <button onClick="{{ goOnb1 }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: #16BBBC; color: #10171C; font-size: 16px; font-weight: 700; cursor: pointer; pointer-events: auto;" style-active="transform: scale(0.98);">Começar</button>
+            <button onClick="{{ goHome }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #F7F8F7; font-size: 15px; font-weight: 600; cursor: pointer; pointer-events: auto;">Já tenho conta</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isWelcomeLight }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 8px 24px 26px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; color: #10171C; pointer-events: none;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
+            <polyline points="22,28 38,74 50,48" stroke="#10171C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline points="50,48 62,74 78,28" stroke="#009B9E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          </svg>
+          <span style="font-size: 19px; font-weight: 800; letter-spacing: -0.03em;">ClinWise</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #007C7D;">Para estudantes de medicina</div>
+            <div style="font-size: 36px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; text-wrap: pretty;">Grave a consulta. Receba a anamnese e a sua nota.</div>
+            <div style="font-size: 16px; line-height: 1.5; color: #46545A;">Feito para quem treina anamnese para a prova prática.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <sc-for list="{{ welcomeSteps }}" as="w" hint-placeholder-count="3">
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(16,23,28,0.12); background: rgba(255,255,255,0.7);">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #007C7D;">{{ w.n }}</div>
+                <div style="font-size: 14px; font-weight: 700;">{{ w.short }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <button onClick="{{ goOnb1 }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer; pointer-events: auto;" style-active="transform: scale(0.98);">Começar</button>
+            <button onClick="{{ goHome }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer; pointer-events: auto;">Já tenho conta</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 14px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ su.back }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Voltar</button>
+          <div style="display: flex; gap: 4px;">
+            <sc-for list="{{ progressBars }}" as="pb" hint-placeholder-count="7">
+              <div style="width: 16px; height: 4px; border-radius: 2px; background: {{ pb.bg }}; transition: background 240ms;"></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.52 0.11 195);">Passo {{ su.num }} de 7 &middot; Sua conta</div>
+          <div style="font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;">{{ su.title }}</div>
+          <div style="font-size: 15px; line-height: 1.5; color: #46545A;">{{ su.sub }}</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 14px; font-weight: 700;">{{ su.label }}</div>
+          <div style="display: flex; align-items: center; gap: 10px; height: 56px; border-radius: 14px; border: 1.5px solid {{ su.border }}; background: #FFFFFF; padding: 0 6px 0 16px; box-sizing: border-box; transition: border-color 160ms;">
+            <sc-if value="{{ su.isPhone }}" hint-placeholder-val="{{ false }}">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; color: #46545A; height: 24px; padding-right: 10px; border-right: 1px solid #DCE0DE; display: flex; align-items: center;">+55</div>
+            </sc-if>
+            <input ref="{{ inputRef }}" type="{{ su.type }}" value="{{ su.value }}" onChange="{{ su.onChange }}" onKeyDown="{{ su.onKeyDown }}" placeholder="{{ su.placeholder }}" autoComplete="{{ su.auto }}" inputMode="{{ su.inputMode }}" style="flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 17px; color: #10171C;">
+            <sc-if value="{{ su.hasToggle }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ toggleShowPw }}" style="font-family: inherit; height: 44px; padding: 0 12px; border: none; background: none; font-size: 14px; font-weight: 700; color: #007C7D; cursor: pointer;">{{ showPwLabel }}</button>
+            </sc-if>
+          </div>
+          <div style="min-height: 20px; font-size: 13px; font-weight: 600; color: {{ su.hintColor }};">{{ su.hint }}</div>
+        </div>
+        <sc-if value="{{ su.isPassword }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: -14px;">
+            <sc-for list="{{ su.rules }}" as="r" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: {{ r.fg }}; transition: color 160ms;">
+                <div style="width: 18px; height: 18px; border-radius: 50%; flex: none; background: {{ r.bg }}; border: 1.5px solid {{ r.border }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 10px; font-weight: 800; transition: background 160ms;">{{ r.mark }}</div>
+                <span>{{ r.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="flex: 1;"></div>
+        <sc-if value="{{ su.isPhone }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 13px; line-height: 1.5; color: #6B7A80;">Ao criar a conta, você aceita os <span style="color: #007C7D; font-weight: 600;">Termos de uso</span> e a <span style="color: #007C7D; font-weight: 600;">Política de privacidade</span>.</div>
+        </sc-if>
+        <button onClick="{{ su.next }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: {{ su.ctaBg }}; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 200ms;" style-active="transform: scale(0.98);">{{ su.cta }}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isOnb3 }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 6px 24px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ goOnb2 }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Voltar</button>
+          <div style="display: flex; gap: 4px;">
+            <sc-for list="{{ progressBars }}" as="pb" hint-placeholder-count="7">
+              <div style="width: 16px; height: 4px; border-radius: 2px; background: {{ pb.bg }}; transition: background 240ms;"></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.52 0.11 195);">Passo 7 de 7</div>
+          <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;">O microfone e os seus dados</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 4px 16px;">
+          <sc-for list="{{ privacyRows }}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #EDF0EE;">
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: oklch(0.62 0.12 195); margin-top: 7px; flex: none;"></div>
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <div style="font-size: 15px; font-weight: 700;">{{ r.title }}</div>
+                <div style="font-size: 13px; line-height: 1.45; color: #46545A;">{{ r.sub }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600;">
+          <span>Apagar áudio após análise</span>
+          <button onClick="{{ toggleDelete }}" style="width: 48px; height: 28px; flex: none; border-radius: 14px; border: none; background: {{ delBg }}; padding: 3px; cursor: pointer; display: flex; justify-content: {{ delJustify }}; transition: background 200ms;"><div style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></div></button>
+        </div>
+        <div style="font-size: 13px; line-height: 1.45; color: #8A9599;">Ferramenta de estudo. Peça o consentimento do paciente antes de gravar.</div>
+        <div style="flex: 1;"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <button onClick="{{ goCreating }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;" style-active="transform: scale(0.98);"><span style="width: 10px; height: 10px; border-radius: 50%; background: oklch(0.72 0.12 195);"></span>Permitir microfone</button>
+          <button onClick="{{ goCreating }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer;">Agora não</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isOnb }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 14px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ goSuPhone }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Voltar</button>
+          <div style="display: flex; gap: 4px;">
+            <sc-for list="{{ progressBars }}" as="pb" hint-placeholder-count="7">
+              <div style="width: 16px; height: 4px; border-radius: 2px; background: {{ pb.bg }}; transition: background 240ms;"></div>
+            </sc-for>
+          </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.52 0.11 195);">Passo 6 de 7</div>
+          <div style="font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;">Qual é a sua banca dos sonhos?</div>
+          <div style="font-size: 15px; line-height: 1.5; color: #46545A;">Cada caso volta com o que essa banca mais cobra sobre o tema.</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <sc-for list="{{ bancas }}" as="b" hint-placeholder-count="8">
+            <button onClick="{{ b.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ b.border }}; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; transition: background 160ms, color 160ms;" style-active="transform: scale(0.96);">{{ b.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 15px; font-weight: 700;">Padrão de anamnese</div>
+          <div style="display: flex; padding: 4px; background: #E4E8E6; border-radius: 14px; gap: 4px;">
+            <sc-for list="{{ padraoOpts }}" as="p" hint-placeholder-count="2">
+              <button onClick="{{ p.onClick }}" style="font-family: inherit; flex: 1; height: 44px; border: none; border-radius: 11px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: {{ p.shadow }}; transition: background 160ms;">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex: 1;"></div>
+        <button onClick="{{ goOnb3 }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer;" style-active="transform: scale(0.98);">Continuar com {{ banca }}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCreating }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 40px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px;">
+        <sc-if value="{{ crNotError }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 28px;">
+            {{ crVisual }}
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;">
+              <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em;">{{ crTitle }}</div>
+              <div style="font-size: 15px; color: #46545A;">{{ crSub }}</div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; padding: 6px 18px;">
+            <sc-for list="{{ crSteps }}" as="p" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #EDF0EE;">
+                <div style="width: 22px; height: 22px; border-radius: 50%; flex: none; background: {{ p.dotBg }}; border: 2px solid {{ p.dotBorder }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 12px; font-weight: 800; transition: background 240ms, border-color 240ms;">{{ p.mark }}</div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+                  <div style="font-size: 15px; font-weight: 700; color: {{ p.fg }}; transition: color 240ms;">{{ p.label }}</div>
+                  <div style="font-size: 13px; color: #8A9599;">{{ p.sub }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ crSlow }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #FFF6E5; border: 1px solid #F2D9A6; animation: cw-in 260ms ease-out;">
+              <div style="display: flex; align-items: flex-end; gap: 3px; height: 18px; flex: none; margin-top: 2px;">
+                <div style="width: 4px; height: 6px; border-radius: 1px; background: #9A6200;"></div>
+                <div style="width: 4px; height: 10px; border-radius: 1px; background: #9A6200;"></div>
+                <div style="width: 4px; height: 14px; border-radius: 1px; background: #E8D3A8;"></div>
+                <div style="width: 4px; height: 18px; border-radius: 1px; background: #E8D3A8;"></div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <div style="font-size: 15px; font-weight: 700; color: #5C3B00;">Conexão lenta</div>
+                <div style="font-size: 13px; line-height: 1.45; color: #6B4A12;">Ainda estamos criando a sua conta. Pode levar alguns segundos a mais; não feche o app.</div>
+              </div>
+            </div>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{ crError }}" hint-placeholder-val="{{ false }}">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; animation: cw-in 260ms ease-out;">
+            <div style="width: 96px; height: 96px; border-radius: 50%; background: #E4E8E6; display: flex; align-items: center; justify-content: center; position: relative;">
+              <div style="display: flex; align-items: flex-end; gap: 5px; height: 34px;">
+                <div style="width: 7px; height: 10px; border-radius: 2px; background: #46545A;"></div>
+                <div style="width: 7px; height: 18px; border-radius: 2px; background: #B4BFC4;"></div>
+                <div style="width: 7px; height: 26px; border-radius: 2px; background: #B4BFC4;"></div>
+                <div style="width: 7px; height: 34px; border-radius: 2px; background: #B4BFC4;"></div>
+              </div>
+              <div style="position: absolute; width: 58px; height: 4px; border-radius: 2px; background: #B23A30; transform: rotate(-40deg); box-shadow: 0 0 0 3px #E4E8E6;"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em;">Sem conexão</div>
+              <div style="font-size: 15px; line-height: 1.5; color: #46545A; max-width: 300px;">Seus dados estão guardados neste aparelho. Assim que a internet voltar, terminamos de criar a sua conta.</div>
+            </div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8A9599;">{{ crTriesLabel }}</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <button onClick="{{ retryCreate }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer;" style-active="transform: scale(0.98);">Tentar de novo</button>
+            <button onClick="{{ goPrivacy }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer;">Voltar</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isHomeNew }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="font-size: 14px; color: #46545A;">Bem-vinda,</div>
+            <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em;">{{ firstName }}</div>
+          </div>
+          <button onClick="{{ goProfile }}" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #10171C; color: #F7F8F7; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;">{{ initials }}</button>
+        </div>
+
+        <div style="background: #10171C; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 18px; color: #F7F8F7;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #16BBBC;">Sua primeira consulta</div>
+            <div style="font-size: 23px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15;">Grave um atendimento e veja a sua primeira nota.</div>
+            <div style="font-size: 14px; line-height: 1.5; color: #B4BFC4;">Leva menos de um minuto para analisar. Peça o consentimento do paciente antes de gravar.</div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button onClick="{{ goRec }}" style="font-family: inherit; flex: 1; height: 52px; border: none; border-radius: 16px; background: #16BBBC; color: #10171C; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;" style-active="transform: scale(0.97);"><span style="width: 10px; height: 10px; border-radius: 50%; background: #10171C;"></span>Gravar</button>
+            <button onClick="{{ goUp }}" style="font-family: inherit; flex: 1; height: 52px; border: 1px solid #3A464C; border-radius: 16px; background: transparent; color: #F7F8F7; font-size: 15px; font-weight: 700; cursor: pointer;" style-active="transform: scale(0.97);">Enviar áudio</button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <div style="font-size: 17px; font-weight: 700;">Primeiros passos</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #46545A;">{{ firstDone }} de 3</div>
+          </div>
+          <div style="height: 6px; border-radius: 3px; background: #E4E8E6; overflow: hidden;"><div style="height: 100%; width: {{ firstPct }}; border-radius: 3px; background: #009B9E; transition: width 300ms;"></div></div>
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; overflow: hidden;">
+            <sc-for list="{{ firstSteps }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.onClick }}" style="font-family: inherit; width: 100%; background: none; border: none; border-bottom: 1px solid #EDF0EE; padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; color: #10171C;" style-hover="background: #F7F8F7;">
+                <div style="width: 24px; height: 24px; border-radius: 50%; flex: none; background: {{ p.dotBg }}; border: 2px solid {{ p.dotBorder }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 12px; font-weight: 800; font-family: 'IBM Plex Mono', monospace;">{{ p.mark }}</div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+                  <div style="font-size: 15px; font-weight: 700; color: {{ p.fg }};">{{ p.title }}</div>
+                  <div style="font-size: 13px; color: #8A9599;">{{ p.sub }}</div>
+                </div>
+                <div style="font-size: 18px; color: #B4BFC4;">{{ p.arrow }}</div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="background: #FFFFFF; border: 1px dashed #C8CFCB; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A9599;">Med-Score médio</div>
+            <div style="font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #C8CFCB;">—</div>
+            <div style="font-size: 12px; line-height: 1.4; color: #6B7A80;">Aparece depois da primeira consulta.</div>
+          </div>
+          <button onClick="{{ goStudy }}" style="font-family: inherit; text-align: left; background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; color: #10171C;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A9599;">Mais cobrado {{ banca }}</div>
+            <div style="font-size: 16px; font-weight: 700; line-height: 1.25;">Pneumonia e CURB-65</div>
+            <div style="font-size: 13px; color: #007C7D; font-weight: 600;">Ver tema &rsaquo;</div>
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 17px; font-weight: 700;">Consultas recentes</div>
+          <div style="border: 1px dashed #C8CFCB; border-radius: 18px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;">
+            <div style="display: flex; align-items: flex-end; gap: 4px; height: 26px;">
+              <div style="width: 5px; height: 10px; border-radius: 3px; background: #DCE0DE;"></div>
+              <div style="width: 5px; height: 20px; border-radius: 3px; background: #DCE0DE;"></div>
+              <div style="width: 5px; height: 26px; border-radius: 3px; background: #009B9E;"></div>
+              <div style="width: 5px; height: 14px; border-radius: 3px; background: #DCE0DE;"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 15px; font-weight: 700;">Nenhuma consulta ainda</div>
+              <div style="font-size: 13px; line-height: 1.45; color: #6B7A80; max-width: 250px;">Suas anamneses e notas vão aparecer aqui.</div>
+            </div>
+            <button onClick="{{ goSample }}" style="font-family: inherit; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #DCE0DE; background: #FFFFFF; color: #10171C; font-size: 14px; font-weight: 700; cursor: pointer;">Ver um exemplo de resultado</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="font-size: 14px; color: #46545A;">Boa tarde,</div>
+            <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em;">{{ firstName }}</div>
+          </div>
+          <button onClick="{{ goProfile }}" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #10171C; color: #F7F8F7; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;">MS</button>
+        </div>
+
+        <div style="background: #10171C; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 18px; color: #F7F8F7;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.72 0.12 195);">Nova consulta</div>
+            <div style="font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2;">Pronta para o próximo paciente?</div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button onClick="{{ goRec }}" style="font-family: inherit; flex: 1; height: 52px; border: none; border-radius: 16px; background: oklch(0.72 0.12 195); color: #10171C; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;" style-active="transform: scale(0.97);"><span style="width: 10px; height: 10px; border-radius: 50%; background: #10171C;"></span>Gravar</button>
+            <button onClick="{{ goUp }}" style="font-family: inherit; flex: 1; height: 52px; border: 1px solid #3A464C; border-radius: 16px; background: transparent; color: #F7F8F7; font-size: 15px; font-weight: 700; cursor: pointer;" style-active="transform: scale(0.97);">Enviar áudio</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A9599;">Med-Score médio</div>
+            <div style="display: flex; align-items: baseline; gap: 6px;"><span style="font-size: 30px; font-weight: 800; letter-spacing: -0.04em;">68</span><span style="font-size: 13px; font-weight: 600; color: oklch(0.5 0.12 150);">+6</span></div>
+            <div style="display: flex; align-items: flex-end; gap: 3px; height: 22px;">
+              <div style="flex: 1; height: 45%; background: #E4E8E6; border-radius: 2px;"></div>
+              <div style="flex: 1; height: 60%; background: #E4E8E6; border-radius: 2px;"></div>
+              <div style="flex: 1; height: 52%; background: #E4E8E6; border-radius: 2px;"></div>
+              <div style="flex: 1; height: 70%; background: #E4E8E6; border-radius: 2px;"></div>
+              <div style="flex: 1; height: 64%; background: #E4E8E6; border-radius: 2px;"></div>
+              <div style="flex: 1; height: 82%; background: oklch(0.62 0.12 195); border-radius: 2px;"></div>
+            </div>
+          </div>
+          <button onClick="{{ goStudy }}" style="font-family: inherit; text-align: left; background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; color: #10171C;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A9599;">Foco {{ banca }}</div>
+            <div style="font-size: 16px; font-weight: 700; line-height: 1.25;">Pneumonia e CURB-65</div>
+            <div style="font-size: 13px; color: oklch(0.52 0.11 195); font-weight: 600;">Ver plano &rsaquo;</div>
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <div style="font-size: 17px; font-weight: 700;">Consultas recentes</div>
+            <div style="font-size: 13px; color: #8A9599;">14 no total</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; overflow: hidden;">
+            <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+              <button onClick="{{ goAna }}" style="font-family: inherit; width: 100%; background: none; border: none; border-bottom: 1px solid #EDF0EE; padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; color: #10171C;" style-hover="background: #F7F8F7;">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 3px;">
+                  <div style="font-size: 15px; font-weight: 700;">{{ h.title }}</div>
+                  <div style="font-size: 13px; color: #8A9599;">{{ h.sub }}</div>
+                </div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; padding: 6px 10px; border-radius: 10px; background: {{ h.bg }}; color: {{ h.fg }};">{{ h.score }}</div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRec }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 8px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ goHome }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">Cancelar</button>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px solid #DCE0DE; color: #46545A; white-space: nowrap; flex: none;">{{ padrao }} &middot; Clínica médica</div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 18px;">
+          <div style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #46545A;">{{ recDot }}{{ recStatus }}</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 64px; font-weight: 500; letter-spacing: -0.02em; line-height: 1;">{{ timer }}</div>
+          <div style="font-size: 14px; color: #8A9599;">2 vozes detectadas &middot; médico e paciente</div>
+        </div>
+        {{ wave }}
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Transcrição ao vivo</div>
+          <div style="display: flex; gap: 10px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9599; width: 58px; flex: none; padding-top: 3px;">Médica</div>
+            <div style="font-size: 15px; line-height: 1.45; color: #46545A;">E essa dor vai pra algum lugar? Pras costas, pro braço?</div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: oklch(0.52 0.11 195); width: 58px; flex: none; padding-top: 3px;">Paciente</div>
+            <div style="font-size: 15px; line-height: 1.45;">Não, fica só aqui em cima. Piora quando eu deito depois de comer.</div>
+          </div>
+        </div>
+        <div style="flex: 1;"></div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <button onClick="{{ togglePause }}" style="font-family: inherit; width: 64px; height: 64px; flex: none; border-radius: 50%; border: 1px solid #DCE0DE; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;" style-active="transform: scale(0.94);">
+            <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}">
+              <div style="width: 16px; height: 16px; border-radius: 50%; background: oklch(0.62 0.12 195);"></div>
+            </sc-if>
+            <sc-if value="{{ notPaused }}" hint-placeholder-val="{{ true }}">
+              <div style="width: 5px; height: 18px; border-radius: 2px; background: #10171C;"></div>
+              <div style="width: 5px; height: 18px; border-radius: 2px; background: #10171C;"></div>
+            </sc-if>
+          </button>
+          <button onClick="{{ goProc }}" style="font-family: inherit; flex: 1; height: 64px; border: none; border-radius: 999px; background: #10171C; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer;" style-active="transform: scale(0.98);">Finalizar e analisar</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRec2 }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 8px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; position: relative;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ r2.cancel }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">{{ r2.cancelLabel }}</button>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px solid #DCE0DE; color: #46545A; white-space: nowrap; flex: none;">{{ padrao }} &middot; Clínica médica</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 40px;">
+          <div style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #46545A;">{{ r2.dot }}{{ r2.status }}</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 68px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: {{ r2.timerColor }}; transition: color 200ms;">{{ r2.timer }}</div>
+          <div style="font-size: 14px; color: #8A9599; text-align: center; min-height: 20px;">{{ r2.sub }}</div>
+        </div>
+
+        {{ r2.wave }}
+
+        <sc-if value="{{ r2.isIdle }}" hint-placeholder-val="{{ true }}">
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 4px 16px;">
+            <sc-for list="{{ r2.tips }}" as="tp" hint-placeholder-count="3">
+              <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDF0EE;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #007C7D; width: 18px; padding-top: 2px; flex: none;">{{ tp.n }}</div>
+                <div style="font-size: 14px; line-height: 1.45; color: #2B373C;">{{ tp.text }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <div style="flex: 1;"></div>
+
+        <sc-if value="{{ r2.isIdle }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; animation: cw-in 220ms ease-out;">
+            <button onClick="{{ r2.start }}" style="width: 96px; height: 96px; border-radius: 50%; border: none; background: #10171C; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px #E4E8E6;" style-active="transform: scale(0.94);">
+              <div style="width: 30px; height: 30px; border-radius: 50%; background: #D24D42;"></div>
+            </button>
+            <div style="font-size: 15px; font-weight: 700;">Iniciar gravação</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ r2.isRec }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; animation: cw-in 220ms ease-out;">
+            <button onClick="{{ r2.pause }}" style="width: 96px; height: 96px; border-radius: 50%; border: none; background: #10171C; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 0 0 8px rgba(210,77,66,0.16);" style-active="transform: scale(0.94);">
+              <div style="width: 8px; height: 28px; border-radius: 3px; background: #F7F8F7;"></div>
+              <div style="width: 8px; height: 28px; border-radius: 3px; background: #F7F8F7;"></div>
+            </button>
+            <div style="font-size: 15px; font-weight: 700;">Pausar</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ r2.isPaused }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 0 8px; animation: cw-in 220ms ease-out;">
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;">
+              <button onClick="{{ r2.askDelete }}" style="width: 56px; height: 56px; border-radius: 50%; border: none; background: #E4E8E6; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-active="transform: scale(0.94);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10171C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V4.5h6V7"></path><path d="M6.5 7l1 13h9l1-13"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>
+              </button>
+              <div style="font-size: 14px; font-weight: 600; color: #2B373C;">Apagar</div>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;">
+              <button onClick="{{ r2.resume }}" style="width: 56px; height: 56px; border-radius: 50%; border: none; background: #E4E8E6; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-active="transform: scale(0.94);">
+                <div style="width: 16px; height: 16px; border-radius: 50%; background: #D24D42;"></div>
+              </button>
+              <div style="font-size: 14px; font-weight: 600; color: #2B373C;">Continuar</div>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;">
+              <button onClick="{{ r2.finish }}" style="width: 76px; height: 76px; border-radius: 50%; border: none; background: #009B9E; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-active="transform: scale(0.94);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,12.5 10,17 19,7"></polyline></svg>
+              </button>
+              <div style="font-size: 14px; font-weight: 600; color: #2B373C;">Concluir</div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ r2.confirm }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; background: rgba(16,23,28,0.45); display: flex; align-items: flex-end; animation: cw-in 200ms ease-out; z-index: 5;">
+            <div style="width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 22px 20px 34px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
+              <div style="width: 40px; height: 4px; border-radius: 2px; background: #DCE0DE; align-self: center;"></div>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div style="font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">Apagar esta gravação?</div>
+                <div style="font-size: 15px; line-height: 1.5; color: #46545A;">Os {{ r2.timer }} gravados serão descartados e você começa do zero. Isso não pode ser desfeito.</div>
+              </div>
+              <button onClick="{{ r2.doDelete }}" style="font-family: inherit; height: 54px; border: none; border-radius: 999px; background: #A43C2F; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer;">Apagar e recomeçar</button>
+              <button onClick="{{ r2.cancelDelete }}" style="font-family: inherit; height: 48px; border: none; background: none; color: #46545A; font-size: 15px; font-weight: 600; cursor: pointer;">Manter gravação</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isUp }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 8px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <button onClick="{{ goHome }}" style="font-family: inherit; background: none; border: none; padding: 10px 0; font-size: 15px; font-weight: 600; color: #46545A; cursor: pointer;">&lsaquo; Voltar</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;">Enviar áudio da consulta</div>
+          <div style="font-size: 15px; line-height: 1.5; color: #46545A;">MP3, WAV ou M4A, até 60 minutos.</div>
+        </div>
+        <div style="border: 1.5px dashed #C8CFCB; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; background: #FFFFFF;">
+          <div style="width: 48px; height: 48px; border-radius: 14px; background: oklch(0.95 0.03 195); display: flex; align-items: center; justify-content: center;">
+            <div style="display: flex; align-items: flex-end; gap: 3px; height: 20px;">
+              <div style="width: 4px; height: 8px; border-radius: 2px; background: oklch(0.52 0.11 195);"></div>
+              <div style="width: 4px; height: 20px; border-radius: 2px; background: oklch(0.52 0.11 195);"></div>
+              <div style="width: 4px; height: 13px; border-radius: 2px; background: oklch(0.52 0.11 195);"></div>
+            </div>
+          </div>
+          <div style="font-size: 15px; font-weight: 700;">Escolher outro arquivo</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+            <div style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">consulta-ambulatorio-14-10.m4a</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #46545A; flex: none;">{{ upLabel }}</div>
+          </div>
+          <div style="height: 6px; border-radius: 3px; background: #EDF0EE; overflow: hidden;"><div style="height: 100%; width: {{ upWidth }}; background: oklch(0.62 0.12 195); border-radius: 3px; transition: width 80ms linear;"></div></div>
+          <div style="font-size: 13px; color: #8A9599;">18:32 de áudio &middot; 21 MB</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 15px; font-weight: 700;">Especialidade</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <sc-for list="{{ specs }}" as="s" hint-placeholder-count="5">
+              <button onClick="{{ s.onClick }}" style="font-family: inherit; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: {{ s.fg }}; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 160ms;">{{ s.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex: 1;"></div>
+        <button onClick="{{ goProc }}" style="font-family: inherit; height: 56px; border: none; border-radius: 999px; background: {{ upBtnBg }}; color: #F7F8F7; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 200ms;" style-active="transform: scale(0.98);">Processar consulta</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProc }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 100%; padding: 40px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 34px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 20px;">
+          {{ spinner }}
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;">
+            <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em;">Analisando a consulta</div>
+            <div style="font-size: 15px; color: #46545A;">Leva cerca de 40 segundos</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; padding: 6px 18px;">
+          <sc-for list="{{ procSteps }}" as="p" hint-placeholder-count="5">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #EDF0EE;">
+              <div style="width: 22px; height: 22px; border-radius: 50%; flex: none; background: {{ p.dotBg }}; border: 2px solid {{ p.dotBorder }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 12px; font-weight: 800; transition: background 240ms, border-color 240ms;">{{ p.mark }}</div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+                <div style="font-size: 15px; font-weight: 700; color: {{ p.fg }}; transition: color 240ms;">{{ p.label }}</div>
+                <div style="font-size: 13px; color: #8A9599;">{{ p.sub }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAna }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="display: flex; flex: 1; padding: 4px; background: #E4E8E6; border-radius: 12px; gap: 4px;">
+            <sc-for list="{{ padraoOpts }}" as="p" hint-placeholder-count="2">
+              <button onClick="{{ p.onClick }}" style="font-family: inherit; flex: 1; height: 36px; border: none; border-radius: 9px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: {{ p.shadow }}; transition: background 160ms;">{{ p.label }}</button>
+            </sc-for>
+          </div>
+          <button onClick="{{ copy }}" style="font-family: inherit; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #DCE0DE; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #10171C; cursor: pointer; min-width: 92px;">{{ copyLabel }}</button>
+        </div>
+        <sc-for list="{{ anaSections }}" as="s" hint-placeholder-count="5">
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.52 0.11 195);">{{ s.label }}</div>
+            <div style="font-size: 15px; line-height: 1.5;">{{ s.text }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isHip }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: #10171C; color: #F7F8F7; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.72 0.12 195);">Hipótese principal</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">78%</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em;">DRGE</div>
+            <div style="font-size: 14px; color: #B4BFC4;">Doença do refluxo gastroesofágico</div>
+          </div>
+          <div style="height: 6px; border-radius: 3px; background: #222E34;"><div style="height: 100%; width: 78%; border-radius: 3px; background: oklch(0.72 0.12 195);"></div></div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: #DCE0DE;">
+            <div>Queimação epigástrica pós-prandial</div>
+            <div>Piora em decúbito após refeições</div>
+            <div>Sem sinais de alarme relatados</div>
+          </div>
+        </div>
+        <div style="font-size: 15px; font-weight: 700; padding-top: 6px;">Diagnósticos diferenciais</div>
+        <sc-for list="{{ dx }}" as="d" hint-placeholder-count="3">
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 16px; overflow: hidden;">
+            <button onClick="{{ d.toggle }}" style="font-family: inherit; width: 100%; background: none; border: none; padding: 16px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; text-align: left; color: #10171C;">
+              <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+                <div style="flex: 1; font-size: 16px; font-weight: 700;">{{ d.name }}</div>
+                <sc-if value="{{ d.flag }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; background: oklch(0.95 0.04 45); color: oklch(0.48 0.14 45);">excluir</div>
+                </sc-if>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #46545A;">{{ d.pct }}</div>
+                <div style="font-size: 18px; font-weight: 500; color: #8A9599; width: 14px; text-align: center;">{{ d.sign }}</div>
+              </div>
+              <div style="height: 4px; width: 100%; border-radius: 2px; background: #EDF0EE;"><div style="height: 100%; width: {{ d.pct }}; border-radius: 2px; background: #10171C;"></div></div>
+            </button>
+            <sc-if value="{{ d.open }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 0 16px 16px; font-size: 14px; line-height: 1.5; color: #46545A; animation: cw-in 220ms ease-out;">{{ d.note }}</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isScore }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 22px; padding: 22px; display: flex; align-items: center; gap: 20px;">
+          <div style="position: relative; width: 132px; height: 132px; flex: none;">
+            {{ ring }}
+            <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <div style="font-size: 44px; font-weight: 800; letter-spacing: -0.05em; line-height: 1;">{{ score }}</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8A9599;">/100</div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599;">Checklist OSCE &middot; DRGE</div>
+            <div style="font-size: 17px; font-weight: 700; line-height: 1.3;">Acima da sua média de 68</div>
+            <div style="font-size: 14px; color: #46545A;">2 itens omitidos</div>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; overflow: hidden;">
+          <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="6">
+            <div style="border-bottom: 1px solid #EDF0EE;">
+              <button onClick="{{ c.toggle }}" style="font-family: inherit; width: 100%; background: none; border: none; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left;">
+                <div style="width: 10px; height: 10px; border-radius: 50%; flex: none; background: {{ c.dot }};"></div>
+                <div style="flex: 1; font-size: 15px; font-weight: 600; line-height: 1.35; color: {{ c.fg }};">{{ c.label }}</div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #46545A;">{{ c.pts }}</div>
+              </button>
+              <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+                <div style="margin: 0 16px 14px 38px; padding: 12px 14px; border-radius: 12px; background: oklch(0.96 0.025 195); font-size: 14px; line-height: 1.5; color: #10171C; animation: cw-in 220ms ease-out;">{{ c.tip }}</div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isExam }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="font-size: 15px; color: #46545A;">Exame físico focado na queixa</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500;">{{ examCount }}</div>
+        </div>
+        <sc-for list="{{ examGroups }}" as="g" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8A9599; padding-left: 4px;">{{ g.title }}</div>
+            <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 16px; overflow: hidden;">
+              <sc-for list="{{ g.items }}" as="e" hint-placeholder-count="2">
+                <button onClick="{{ e.toggle }}" style="font-family: inherit; width: 100%; background: none; border: none; border-bottom: 1px solid #EDF0EE; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; text-align: left; color: #10171C;">
+                  <div style="width: 22px; height: 22px; border-radius: 7px; flex: none; background: {{ e.boxBg }}; border: 1.5px solid {{ e.boxBorder }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 12px; font-weight: 800; transition: background 160ms;">{{ e.mark }}</div>
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 3px;">
+                    <div style="font-size: 15px; font-weight: 700;">{{ e.label }}</div>
+                    <div style="font-size: 13px; line-height: 1.45; color: #46545A;">{{ e.detail }}</div>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isStudy }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 18px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.52 0.11 195);">Foco na banca</div>
+          <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">{{ banca }}</div>
+        </div>
+        <div data-cw-hscroll="1" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none;">
+          <sc-for list="{{ bancas }}" as="b" hint-placeholder-count="8">
+            <button onClick="{{ b.onClick }}" style="font-family: 'IBM Plex Mono', monospace; flex: none; font-size: 12px; height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid {{ b.border }}; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; transition: background 160ms;">{{ b.label }}</button>
+          </sc-for>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 16px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <div style="font-size: 17px; font-weight: 700;">Pneumonia</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #8A9599;">recorrência</div>
+          </div>
+          <sc-for list="{{ topics }}" as="t" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 7px;">
+              <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600;"><span>{{ t.label }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500;">{{ t.pct }}</span></div>
+              <div style="height: 6px; border-radius: 3px; background: #EDF0EE;"><div style="height: 100%; width: {{ t.pct }}; border-radius: 3px; background: {{ t.color }}; transition: width 400ms cubic-bezier(.2,.7,.2,1);"></div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background: #10171C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.72 0.12 195);">Pérola da banca</div>
+          <div style="font-size: 15px; line-height: 1.5; color: #F7F8F7;">{{ pearl }}</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 17px; font-weight: 700;">Próximos temas</div>
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; overflow: hidden;">
+            <sc-for list="{{ nextTopics }}" as="n" hint-placeholder-count="3">
+              <div style="padding: 14px 16px; border-bottom: 1px solid #EDF0EE; display: flex; align-items: center; gap: 12px;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A9599; width: 18px;">{{ n.n }}</div>
+                <div style="flex: 1; font-size: 15px; font-weight: 600;">{{ n.label }}</div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #46545A;">{{ n.pct }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 18px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 64px; height: 64px; border-radius: 50%; background: #10171C; color: #F7F8F7; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;">MS</div>
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em;">Marina Souza</div>
+            <div style="font-size: 14px; color: #46545A;">{{ school }} &middot; {{ ano }}</div>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em;">14</div>
+            <div style="font-size: 12px; color: #46545A;">consultas</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em;">68</div>
+            <div style="font-size: 12px; color: #46545A;">Med-Score médio</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em;">81</div>
+            <div style="font-size: 12px; color: #46545A;">melhor: pediatria</div>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E8E6; border-radius: 18px; overflow: hidden;">
+          <button onClick="{{ goStudy }}" style="font-family: inherit; width: 100%; background: none; border: none; border-bottom: 1px solid #EDF0EE; min-height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: #10171C; font-size: 15px; font-weight: 600;"><span>Banca dos sonhos</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #46545A;">{{ banca }} &rsaquo;</span></button>
+          <div style="border-bottom: 1px solid #EDF0EE; min-height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 600;">
+            <span>Padrão de anamnese</span>
+            <div style="display: flex; padding: 3px; background: #E4E8E6; border-radius: 10px; gap: 3px;">
+              <sc-for list="{{ padraoOpts }}" as="p" hint-placeholder-count="2">
+                <button onClick="{{ p.onClick }}" style="font-family: inherit; height: 32px; padding: 0 12px; border: none; border-radius: 8px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: {{ p.shadow }};">{{ p.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="border-bottom: 1px solid #EDF0EE; min-height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600;">
+            <span>Apagar áudio após análise</span>
+            <button onClick="{{ toggleDelete }}" style="width: 48px; height: 28px; border-radius: 14px; border: none; background: {{ delBg }}; padding: 3px; cursor: pointer; display: flex; justify-content: {{ delJustify }}; transition: background 200ms;"><div style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></div></button>
+          </div>
+          <div style="min-height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600;"><span>Notificações de estudo</span><span style="color: #8A9599;">&rsaquo;</span></div>
+        </div>
+        <button onClick="{{ goOnb }}" style="font-family: inherit; height: 48px; border: none; background: none; color: oklch(0.5 0.14 30); font-size: 15px; font-weight: 700; cursor: pointer;">Sair da conta</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: none; height: 84px; background: #FFFFFF; border-top: 1px solid #E4E8E6; display: flex; align-items: flex-start; padding: 8px 12px 0; box-sizing: border-box;">
+      <button onClick="{{ goHome }}" style="font-family: inherit; flex: 1; height: 50px; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; color: {{ tabHome }}; font-size: 12px; font-weight: 700;"><div style="width: 18px; height: 3px; border-radius: 2px; background: {{ tabHomeBar }};"></div>Início</button>
+      <button onClick="{{ goStudy }}" style="font-family: inherit; flex: 1; height: 50px; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; color: {{ tabStudy }}; font-size: 12px; font-weight: 700;"><div style="width: 18px; height: 3px; border-radius: 2px; background: {{ tabStudyBar }};"></div>Estudo</button>
+      <div style="flex: 1; display: flex; justify-content: center;">
+        <button onClick="{{ goRec }}" style="width: 56px; height: 56px; margin-top: -18px; border-radius: 50%; border: 4px solid #F7F8F7; background: #10171C; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -6px rgba(16,23,28,0.5);" style-active="transform: scale(0.94);"><div style="width: 14px; height: 14px; border-radius: 50%; background: oklch(0.72 0.12 195);"></div></button>
+      </div>
+      <button onClick="{{ goAna }}" style="font-family: inherit; flex: 1; height: 50px; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; color: #8A9599; font-size: 12px; font-weight: 700;"><div style="width: 18px; height: 3px; border-radius: 2px; background: transparent;"></div>Último</button>
+      <button onClick="{{ goProfile }}" style="font-family: inherit; flex: 1; height: 50px; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; color: {{ tabProfile }}; font-size: 12px; font-weight: 700;"><div style="width: 18px; height: 3px; border-radius: 2px; background: {{ tabProfileBar }};"></div>Perfil</button>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: {{ sbColor }}; pointer-events: none;"></div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;screen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;welcome&quot;,&quot;welcome-light&quot;,&quot;su-name&quot;,&quot;su-email&quot;,&quot;su-password&quot;,&quot;su-confirm&quot;,&quot;su-phone&quot;,&quot;onboarding&quot;,&quot;onb-privacy&quot;,&quot;account-creating&quot;,&quot;home-new&quot;,&quot;home&quot;,&quot;recording&quot;,&quot;recording-v2&quot;,&quot;upload&quot;,&quot;processing&quot;,&quot;anamnese&quot;,&quot;hipoteses&quot;,&quot;medscore&quot;,&quot;exame&quot;,&quot;study&quot;,&quot;profile&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;network&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;good&quot;,&quot;slow&quot;,&quot;offline&quot;],&quot;default&quot;:&quot;slow&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNavigate&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(screen: string) =&gt; void&quot;}}">
+class Component extends DCLogic {
+  state = { banca: 'USP-SP', padrao: 'Porto', paused: false, sec: 252, procStep: 2, upPct: 64, score: 0, openDx: -1, openItem: 3, checked: { 0: true, 1: true, 3: true }, copied: false, spec: 'Clínica médica', delAudio: true, name: 'Marina Souza', school: 'UNIFESP', ano: '6º ano · internato', email: 'marina@unifesp.br', password: 'clinwise26', confirm: 'clinwise26', phone: '11987654321', showPw: false, tried: false, crStep: 0, crSlow: false, crError: false, crDone: false, crTries: 0, r2: 'idle', r2Sec: 0, r2Confirm: false };
+  inputRef = React.createRef();
+
+  get cur() { return this.props.screen ?? 'home'; }
+  get live() { return !!this.props.onNavigate; }
+  nav = (s) => () => { if (this.props.onNavigate) this.props.onNavigate(s); };
+
+  componentDidMount() { this.enter(); }
+  componentDidUpdate(pp) {
+    if (pp.screen !== this.props.screen) this.enter();
+    else if (pp.network !== this.props.network && this.cur === 'account-creating' && this.live) this.runCreate(true);
+  }
+
+  runCreate(reset) {
+    (this.crT || []).forEach(clearTimeout); this.crT = [];
+    const net = this.props.network ?? 'slow';
+    const at = (ms, fn) => this.crT.push(setTimeout(fn, ms));
+    this.setState(p => ({ crStep: 0, crSlow: false, crError: false, crDone: false, crTries: reset ? 1 : p.crTries + 1 }));
+    if (net === 'offline') { at(2200, () => this.setState({ crSlow: true })); at(6500, () => this.setState({ crError: true })); return; }
+    const d = net === 'slow' ? 2800 : 650;
+    if (net === 'slow') at(2400, () => this.setState({ crSlow: true }));
+    [1, 2, 3].forEach(i => at(d * i, () => this.setState({ crStep: i })));
+    at(d * 3 + 150, () => this.setState({ crDone: true }));
+    at(d * 3 + 1200, () => this.props.onNavigate && this.props.onNavigate('home-new'));
+  }
+
+  doneMark() {
+    const h = React.createElement;
+    return h('div', { style: { width: 96, height: 96, borderRadius: '50%', background: '#10171C', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'cw-in 260ms ease-out' } },
+      h('svg', { width: 44, height: 44, viewBox: '0 0 24 24', fill: 'none' },
+        h('polyline', { points: '5,12.5 10,17 19,7', stroke: '#16BBBC', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' })));
+  }
+  componentWillUnmount() { this.clear(); }
+  clear() { clearInterval(this.t); clearTimeout(this.t2); (this.crT || []).forEach(clearTimeout); this.crT = []; }
+
+  enter() {
+    this.clear();
+    const s = this.cur;
+    if (s === 'account-creating') {
+      if (this.live) this.runCreate(true);
+      else this.setState({ crStep: 1, crSlow: true, crError: false, crDone: false, crTries: 1 });
+      return;
+    }
+    if (s.startsWith('su-')) {
+      this.setState({ tried: false, showPw: false });
+      if (this.live) { clearTimeout(this.tf); this.tf = setTimeout(() => this.inputRef.current && this.inputRef.current.focus(), 260); }
+    }
+    if (s === 'medscore') {
+      if (!this.live) { this.setState({ score: 72 }); return; }
+      let v = 0; this.setState({ score: 0 });
+      this.t = setInterval(() => { v = Math.min(72, v + 2); this.setState({ score: v }); if (v === 72) clearInterval(this.t); }, 22);
+    }
+    if (s === 'recording-v2') {
+      if (!this.live) { this.setState({ r2: 'paused', r2Sec: 252, r2Confirm: false }); return; }
+      this.setState({ r2: 'idle', r2Sec: 0, r2Confirm: false });
+      this.t = setInterval(() => { if (this.state.r2 === 'rec') this.setState(p => ({ r2Sec: p.r2Sec + 1 })); }, 1000);
+      return;
+    }
+    if (!this.live) return;
+    if (s === 'recording') {
+      this.setState({ sec: 0, paused: false });
+      this.t = setInterval(() => { if (!this.state.paused) this.setState(st => ({ sec: st.sec + 1 })); }, 1000);
+    }
+    if (s === 'processing') {
+      this.setState({ procStep: 0 });
+      this.t = setInterval(() => {
+        const n = this.state.procStep + 1;
+        this.setState({ procStep: n });
+        if (n >= 5) { clearInterval(this.t); this.t2 = setTimeout(() => this.props.onNavigate && this.props.onNavigate('anamnese'), 700); }
+      }, 850);
+    }
+    if (s === 'upload') {
+      this.setState({ upPct: 0 });
+      this.t = setInterval(() => { const p = Math.min(100, this.state.upPct + 3); this.setState({ upPct: p }); if (p === 100) clearInterval(this.t); }, 50);
+    }
+  }
+
+  wave() {
+    const h = React.createElement;
+    const heights = [30, 52, 40, 78, 60, 92, 48, 70, 100, 64, 38, 84, 56, 74, 44, 90, 62, 34, 72, 50, 86, 42, 66, 30];
+    const paused = this.state.paused;
+    return h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, height: 80 } },
+      heights.map((v, i) => h('div', { key: i, style: {
+        width: 6, height: v * 0.8, borderRadius: 3,
+        background: i === 8 || i === 15 ? 'oklch(0.62 0.12 195)' : (paused ? '#DCE0DE' : '#10171C'),
+        transformOrigin: 'center',
+        animation: `cw-bar ${0.7 + (i % 5) * 0.12}s ease-in-out ${-(i * 0.09)}s infinite alternate`,
+        animationPlayState: paused ? 'paused' : 'running', transition: 'background 200ms'
+      } })));
+  }
+
+  wave2(mode) {
+    const h = React.createElement;
+    const heights = [30, 52, 40, 78, 60, 92, 48, 70, 100, 64, 38, 84, 56, 74, 44, 90, 62, 34, 72, 50, 86, 42, 66, 30];
+    return h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, height: 84 } },
+      heights.map((v, i) => {
+        const hi = i === 8 || i === 15;
+        return h('div', { key: i, style: {
+          width: 6, height: mode === 'idle' ? 6 : v * 0.8, borderRadius: 3,
+          background: hi ? (mode === 'idle' ? '#DCE0DE' : 'oklch(0.62 0.12 195)') : (mode === 'rec' ? '#10171C' : '#DCE0DE'),
+          transformOrigin: 'center',
+          animation: mode === 'idle' ? 'none' : `cw-bar ${0.7 + (i % 5) * 0.12}s ease-in-out ${-(i * 0.09)}s infinite alternate`,
+          animationPlayState: mode === 'rec' ? 'running' : 'paused',
+          transition: 'height 260ms ease-out, background 200ms'
+        } });
+      }));
+  }
+
+  recDot() {
+    return React.createElement('span', { style: { width: 9, height: 9, borderRadius: '50%', background: this.state.paused ? '#8A9599' : 'oklch(0.6 0.17 28)', animation: this.state.paused ? 'none' : 'cw-pulse 1.4s ease-in-out infinite' } });
+  }
+
+  spinner() {
+    const h = React.createElement;
+    return h('div', { style: { position: 'relative', width: 96, height: 96 } },
+      h('svg', { width: 96, height: 96, viewBox: '0 0 100 100', style: { position: 'absolute', inset: 0, animation: 'cw-spin 1.2s linear infinite' } },
+        h('circle', { cx: 50, cy: 50, r: 46, fill: 'none', stroke: '#E4E8E6', strokeWidth: 4 }),
+        h('circle', { cx: 50, cy: 50, r: 46, fill: 'none', stroke: 'oklch(0.62 0.12 195)', strokeWidth: 4, strokeLinecap: 'round', pathLength: 100, strokeDasharray: '22 78' })),
+      h('svg', { width: 52, height: 52, viewBox: '0 0 100 100', fill: 'none', style: { position: 'absolute', left: 22, top: 22 } },
+        h('rect', { x: 4, y: 4, width: 92, height: 92, rx: 24, stroke: '#10171C', strokeWidth: 8 }),
+        h('polyline', { points: '26,28 38,72 50,46', stroke: '#10171C', strokeWidth: 9, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('polyline', { points: '50,46 62,72 74,28', stroke: 'oklch(0.62 0.12 195)', strokeWidth: 9, strokeLinecap: 'round', strokeLinejoin: 'round' })));
+  }
+
+  ring() {
+    const h = React.createElement;
+    return h('svg', { key: 'ring-' + this.cur, width: 132, height: 132, viewBox: '0 0 100 100', style: { transform: 'rotate(-90deg)' } },
+      h('circle', { cx: 50, cy: 50, r: 42, fill: 'none', stroke: '#EDF0EE', strokeWidth: 9 }),
+      h('circle', { cx: 50, cy: 50, r: 42, fill: 'none', stroke: 'oklch(0.62 0.12 195)', strokeWidth: 9, strokeLinecap: 'round', pathLength: 100, strokeDasharray: 100, strokeDashoffset: 28,
+        style: this.live ? { animation: 'cw-ring 1.6s cubic-bezier(.2,.7,.2,1)' } : {} }));
+  }
+
+  bars(s) {
+    const flow = ['su-name', 'su-email', 'su-password', 'su-confirm', 'su-phone', 'onboarding', 'onb-privacy'];
+    const i = flow.indexOf(s);
+    return flow.map((_, k) => ({ bg: k <= i ? '#10171C' : '#DCE0DE' }));
+  }
+
+  signup(s, st) {
+    if (!s.startsWith('su-')) return {};
+    const order = ['su-name', 'su-email', 'su-password', 'su-confirm', 'su-phone'];
+    const digits = st.phone.replace(/\D/g, '').slice(0, 11);
+    const fmt = (d) => !d ? '' : d.length <= 2 ? '(' + d : d.length <= 7 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    const pw = st.password;
+    const rulesRaw = [['Pelo menos 8 caracteres', pw.length >= 8], ['Uma letra', /[A-Za-z]/.test(pw)], ['Um número', /\d/.test(pw)]];
+    const pwType = st.showPw ? 'text' : 'password';
+    const words = st.name.trim().split(/\s+/).filter(Boolean);
+    const C = {
+      'su-name': { title: 'Qual é o seu nome?', sub: 'É assim que vamos te chamar no app.', label: 'Nome completo', key: 'name', value: st.name, type: 'text', placeholder: 'Nome e sobrenome', auto: 'name', inputMode: 'text',
+        valid: words.length >= 2 && words.every(w => w.length >= 2), err: 'Informe nome e sobrenome.', back: 'welcome', next: 'su-email' },
+      'su-email': { title: 'Qual é o seu e-mail?', sub: 'Você vai usá-lo para entrar na conta.', label: 'E-mail', key: 'email', value: st.email, type: 'email', placeholder: 'voce@faculdade.br', auto: 'email', inputMode: 'email',
+        valid: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(st.email.trim()), err: 'Digite um e-mail válido.', back: 'su-name', next: 'su-password' },
+      'su-password': { title: 'Crie uma senha', sub: 'Ela protege suas consultas e anotações.', label: 'Senha', key: 'password', value: pw, type: pwType, placeholder: 'Mínimo de 8 caracteres', auto: 'new-password', inputMode: 'text',
+        valid: rulesRaw.every(r => r[1]), err: 'A senha ainda não cumpre os requisitos.', back: 'su-email', next: 'su-confirm', toggle: true },
+      'su-confirm': { title: 'Confirme a senha', sub: 'Digite a mesma senha mais uma vez.', label: 'Confirmar senha', key: 'confirm', value: st.confirm, type: pwType, placeholder: 'Repita a senha', auto: 'new-password', inputMode: 'text',
+        valid: st.confirm.length > 0 && st.confirm === pw, err: 'As senhas não coincidem.', ok: 'As senhas coincidem.', back: 'su-password', next: 'su-phone', toggle: true },
+      'su-phone': { title: 'Qual é o seu celular?', sub: 'Usamos para recuperar o acesso e confirmar que é você.', label: 'Celular com DDD', key: 'phone', value: fmt(digits), type: 'tel', placeholder: '(11) 98765-4321', auto: 'tel-national', inputMode: 'numeric',
+        valid: digits.length === 11, err: 'Digite o DDD e o número, com 11 dígitos.', back: 'su-confirm', next: 'onboarding', cta: 'Criar conta' }
+    }[s];
+    if (!C) return {};
+    const showErr = !C.valid && st.tried;
+    const go = () => { if (C.valid) this.nav(C.next)(); else this.setState({ tried: true }); };
+    return {
+      num: order.indexOf(s) + 1, title: C.title, sub: C.sub, label: C.label, value: C.value, type: C.type,
+      placeholder: C.placeholder, auto: C.auto, inputMode: C.inputMode,
+      isPhone: s === 'su-phone', isPassword: s === 'su-password', hasToggle: !!C.toggle,
+      border: showErr ? '#B23A30' : '#DCE0DE',
+      hint: showErr ? C.err : (C.valid && C.ok ? C.ok : ''),
+      hintColor: showErr ? '#B23A30' : '#21763C',
+      ctaBg: C.valid ? '#10171C' : '#B4BFC4',
+      cta: C.cta || 'Continuar',
+      back: this.nav(C.back), next: go,
+      onKeyDown: (e) => { if (e.key === 'Enter') go(); },
+      onChange: (e) => {
+        let v = e.target.value;
+        if (C.key === 'phone') v = v.replace(/\D/g, '').slice(0, 11);
+        this.setState({ [C.key]: v, tried: false });
+      },
+      rules: rulesRaw.map(([label, ok]) => ({ label, mark: ok ? '✓' : '', bg: ok ? 'oklch(0.62 0.12 195)' : '#FFFFFF', border: ok ? 'oklch(0.62 0.12 195)' : '#C8CFCB', fg: ok ? '#10171C' : '#8A9599' }))
+    };
+  }
+
+  rec2(st) {
+    const m = st.r2;
+    const mm = String(Math.floor(st.r2Sec / 60)).padStart(2, '0'), ss = String(st.r2Sec % 60).padStart(2, '0');
+    const dot = React.createElement('span', { style: { width: 9, height: 9, borderRadius: '50%',
+      background: m === 'rec' ? 'oklch(0.6 0.17 28)' : (m === 'paused' ? '#8A9599' : '#C8CFCB'),
+      animation: m === 'rec' ? 'cw-pulse 1.4s ease-in-out infinite' : 'none' } });
+    return {
+      isIdle: m === 'idle', isRec: m === 'rec', isPaused: m === 'paused', confirm: st.r2Confirm,
+      status: m === 'rec' ? 'Gravando' : m === 'paused' ? 'Pausado' : 'Pronto para gravar',
+      sub: m === 'rec' ? '2 vozes detectadas · médico e paciente' : m === 'paused' ? 'Continue, apague ou conclua a gravação' : 'Toque no botão quando o paciente estiver pronto',
+      timer: mm + ':' + ss, timerColor: m === 'rec' ? '#10171C' : '#8A9599',
+      dot, wave: this.wave2(m),
+      cancelLabel: m === 'idle' ? 'Cancelar' : 'Sair',
+      cancel: this.nav('home'),
+      tips: [['01', 'Peça o consentimento do paciente antes de começar.'], ['02', 'Deixe o celular sobre a mesa, entre você e o paciente.'], ['03', 'Prefira um ambiente silencioso; ventilador e TV atrapalham.']].map(([n, text]) => ({ n, text })),
+      start: () => this.setState({ r2: 'rec' }),
+      pause: () => this.setState({ r2: 'paused' }),
+      resume: () => this.setState({ r2: 'rec' }),
+      askDelete: () => this.setState({ r2Confirm: true }),
+      cancelDelete: () => this.setState({ r2Confirm: false }),
+      doDelete: () => this.setState({ r2: 'idle', r2Sec: 0, r2Confirm: false }),
+      finish: this.nav('processing')
+    };
+  }
+
+  renderVals() {
+    const s = this.cur, st = this.state;
+    const ink = '#10171C', muted = '#8A9599', accent = 'oklch(0.62 0.12 195)', line = '#DCE0DE';
+    const isResult = ['anamnese', 'hipoteses', 'medscore', 'exame'].includes(s);
+    const pill = (on) => ({ bg: on ? ink : '#FFFFFF', fg: on ? '#F7F8F7' : '#46545A', border: on ? ink : line });
+    const seg = (on) => ({ bg: on ? '#FFFFFF' : 'transparent', fg: on ? ink : '#46545A', shadow: on ? '0 1px 3px rgba(16,23,28,0.12)' : 'none' });
+
+    const bancaList = ['USP-SP', 'ENARE', 'UNIFESP', 'SUS-SP', 'AMRIGS', 'UFRJ', 'UNICAMP', 'PSU-MG'];
+    const topicsBy = {
+      'USP-SP': [['Achados em imagem / tomografia', 50], ['Escores de gravidade (CURB-65)', 30], ['Antibioticoterapia empírica', 20]],
+      'ENARE': [['Antibioticoterapia empírica', 45], ['Critérios de internação', 35], ['Achados em imagem', 20]],
+      'UNIFESP': [['Escores de gravidade (CURB-65)', 40], ['Complicações (derrame pleural)', 35], ['Antibioticoterapia empírica', 25]]
+    };
+    const tp = topicsBy[st.banca] || [['Antibioticoterapia empírica', 40], ['Escores de gravidade (CURB-65)', 35], ['Achados em imagem', 25]];
+    const pearls = {
+      'USP-SP': 'A USP costuma cobrar o CURB-65 pela variável esquecida: confusão mental, não a idade.',
+      'ENARE': 'O ENARE prioriza conduta: saiba o esquema empírico ambulatorial e o de internação sem consultar.',
+      'UNIFESP': 'Na UNIFESP, derrame parapneumônico complicado aparece como pegadinha de toracocentese.'
+    };
+
+    const porto = [
+      ['Identificação', 'J.A.S., 46 anos, masculino, motorista, natural e procedente de São Paulo.'],
+      ['Queixa principal', 'Queimação no estômago há 1 dia.'],
+      ['HDA', 'Dor epigástrica em queimação, início há 24 h, sem irradiação, intensidade 6/10. Piora em decúbito pós-prandial; refere melhora parcial com antiácido.'],
+      ['ISDA', 'Nega disfagia, odinofagia, perda ponderal, hematêmese ou melena. Relata pirose ocasional.'],
+      ['Antecedentes pessoais', 'Obesidade grau I. Nega HAS e DM. Uso eventual de ibuprofeno.'],
+      ['Hábitos de vida', 'Etilismo social (fins de semana). Tabagismo ativo, 10 maços-ano. Refeições volumosas à noite.']
+    ];
+    const soap = [
+      ['S · Subjetivo', 'Queimação epigástrica há 24 h, sem irradiação, piora em decúbito pós-prandial. Nega sinais de alarme. Tabagista, etilista social.'],
+      ['O · Objetivo', 'Exame físico pendente de registro. Sugestões na aba Exame.'],
+      ['A · Avaliação', 'Hipótese de DRGE. Diferenciais: dispepsia funcional, úlcera péptica; excluir SCA.'],
+      ['P · Plano', 'IBP por 8 semanas, medidas comportamentais, ECG para exclusão de causa cardíaca. Reavaliar em 4 semanas.']
+    ];
+
+    const dxData = [
+      ['Dispepsia funcional', '42%', false, 'Compatível com a queimação epigástrica; menos provável pela piora clara em decúbito.'],
+      ['Úlcera péptica', '35%', false, 'Uso de AINE é fator de risco. Pergunte sobre relação com jejum e dor noturna.'],
+      ['Síndrome coronariana aguda', '12%', true, 'Baixa probabilidade, mas dor epigástrica em homem tabagista de 46 anos exige ECG antes de liberar.']
+    ];
+
+    const checkData = [
+      ['Caracterizou início, localização e irradiação', '+20', true, ''],
+      ['Investigou sintomas associados e sinais de alarme', '+20', true, ''],
+      ['Registrou hábitos de vida (álcool, tabaco)', '+15', true, ''],
+      ['Fatores de melhora e piora', '0', false, 'Pergunte: “Tem alguma coisa que melhora ou piora essa dor? Comer, deitar, algum remédio?”'],
+      ['Histórico familiar de neoplasia gástrica', '0', false, 'Pergunte: “Alguém na família teve câncer de estômago ou de esôfago?”'],
+      ['Uso de medicações', '+17', true, '']
+    ];
+
+    const examData = [
+      ['Sinais vitais', [['PA, FC, FR, temperatura e SpO₂', 'Taquicardia ou hipotensão mudam a prioridade do caso.'], ['IMC e circunferência abdominal', 'Obesidade é fator de risco para DRGE.']]],
+      ['Abdome', [['Inspeção e ausculta', 'Antes da palpação; ruídos hidroaéreos.'], ['Palpação superficial e profunda', 'Dor em epigástrio, defesa, massas.'], ['Sinal de Murphy', 'Excluir causa biliar da dor no andar superior.']]],
+      ['Cardiovascular', [['Ausculta cardíaca', 'Ritmo, sopros, B3/B4.'], ['ECG de 12 derivações', 'Obrigatório para excluir SCA.']]]
+    ];
+    let idx = 0, checkedN = 0, total = 0;
+    const examGroups = examData.map(([title, items]) => ({
+      title,
+      items: items.map(([label, detail]) => {
+        const k = idx++; const on = !!st.checked[k]; total++; if (on) checkedN++;
+        return { label, detail, mark: on ? '✓' : '', boxBg: on ? accent : '#FFFFFF', boxBorder: on ? accent : '#C8CFCB',
+          toggle: () => this.setState(p => ({ checked: { ...p.checked, [k]: !p.checked[k] } })) };
+      })
+    }));
+
+    const procData = [['Transcrição', 'Áudio para texto'], ['Diarização', 'Médica e paciente separados'], ['Jargão técnico', 'Linguagem leiga convertida'], ['Anamnese ' + st.padrao, 'Seções estruturadas'], ['Checklist OSCE', 'Comparando com o gabarito']];
+
+    const mm = String(Math.floor(st.sec / 60)).padStart(2, '0'), ss = String(st.sec % 60).padStart(2, '0');
+    const tab = (k) => s === k ? ink : muted;
+    const tabBar = (k) => s === k ? accent : 'transparent';
+
+    return {
+      isOnb: s === 'onboarding', isHome: s === 'home', isRec: s === 'recording', isRec2: s === 'recording-v2', r2: this.rec2(st), isUp: s === 'upload', isProc: s === 'processing',
+      isAna: s === 'anamnese', isHip: s === 'hipoteses', isScore: s === 'medscore', isExam: s === 'exame', isStudy: s === 'study', isProfile: s === 'profile',
+      isResult, showTabs: ['home', 'home-new', 'study', 'profile'].includes(s),
+      isHomeNew: s === 'home-new', goSample: this.nav('anamnese'),
+      initials: (st.name.trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('') || 'MS').toUpperCase(),
+      firstDone: 2, firstPct: '66%',
+      firstSteps: [
+        ['Criar a conta', 'Feito', true, 'goHome'],
+        ['Escolher a banca dos sonhos', st.banca, true, 'study'],
+        ['Fazer a primeira consulta', 'Gravar ou enviar o áudio', false, 'recording']
+      ].map(([title, sub, done, to], i) => ({ title, sub, mark: done ? '✓' : String(i + 1), dotBg: done ? '#009B9E' : '#FFFFFF', dotBorder: done ? '#009B9E' : '#10171C', fg: done ? '#8A9599' : '#10171C', arrow: done ? '' : '›', onClick: done ? () => {} : this.nav(to) })),
+      goHome: this.nav('home'), goRec: this.nav('recording'), goUp: this.nav('upload'), goProc: this.nav('processing'),
+      goAna: this.nav('anamnese'), goStudy: this.nav('study'), goProfile: this.nav('profile'), goOnb: this.nav('welcome'), goWelcome: this.nav('welcome'), goOnb1: this.nav('su-name'), goSuPhone: this.nav('su-phone'), goOnb2: this.nav('onboarding'), goOnb3: this.nav('onb-privacy'),
+      isWelcome: s === 'welcome', sbColor: s === 'welcome' ? '#F7F8F7' : '#10171C', scrollPE: (s === 'welcome' || s === 'welcome-light') ? 'none' : 'auto', isWelcomeLight: s === 'welcome-light', isSignup: s.startsWith('su-'),
+      isCreating: s === 'account-creating', goCreating: this.nav('account-creating'), goPrivacy: this.nav('onb-privacy'),
+      crError: !!st.crError, crNotError: !st.crError, crSlow: !!st.crSlow && !st.crError && !st.crDone,
+      crTitle: st.crDone ? 'Tudo pronto, ' + (st.name.trim().split(' ')[0] || 'você') : 'Criando sua conta',
+      crSub: st.crDone ? 'Abrindo o seu painel…' : (st.crSlow ? 'A conexão está lenta, mas seguimos tentando.' : 'Só um instante.'),
+      crVisual: st.crDone ? this.doneMark() : this.spinner(),
+      crTriesLabel: 'Tentativa ' + Math.max(1, st.crTries),
+      retryCreate: () => this.runCreate(false),
+      crSteps: [['Criando a conta', 'Validando e-mail e senha'], ['Salvando suas escolhas', st.banca + ' · ' + st.padrao + ' · microfone'], ['Preparando o painel', 'Carregando o Início']].map(([label, sub], i) => {
+        const done = st.crDone || i < st.crStep, active = !done && i === st.crStep;
+        return { label, sub: active ? 'em andamento…' : sub, mark: done ? '✓' : '', dotBg: done ? 'oklch(0.62 0.12 195)' : '#FFFFFF', dotBorder: done ? 'oklch(0.62 0.12 195)' : (active ? '#10171C' : '#DCE0DE'), fg: done || active ? '#10171C' : '#8A9599' };
+      }), su: this.signup(s, st), progressBars: this.bars(s),
+      toggleShowPw: () => this.setState(p => ({ showPw: !p.showPw })), showPwLabel: st.showPw ? 'Ocultar' : 'Mostrar', isOnb3: s === 'onb-privacy',
+      name: st.name, school: st.school, ano: st.ano, firstName: (st.name.trim().split(' ')[0] || 'você'),
+      setName: (e) => this.setState({ name: e.target.value }), setSchool: (e) => this.setState({ school: e.target.value }),
+      anos: ['1º ao 2º ano', '3º ao 4º ano', '5º ano', '6º ano · internato'].map(a => ({ label: a, ...pill(a === st.ano), onClick: () => this.setState({ ano: a }) })),
+      welcomeSteps: [['01', 'Grave a consulta', 'Ao vivo ou enviando o áudio'], ['02', 'Receba a anamnese', 'Em Porto ou SOAP, com jargão técnico'], ['03', 'Veja a sua nota', 'Med-Score no gabarito OSCE']].map(([n, title, sub], i) => ({ n, title, sub, short: ['Grave', 'Anamnese', 'Nota'][i] })),
+      privacyRows: [['Processado com criptografia', 'Usado só para gerar a sua análise.'], ['Sem identificação do paciente', 'Nomes e documentos são removidos.'], ['Você decide o que guardar', 'Apague consultas quando quiser.']].map(([title, sub]) => ({ title, sub })),
+      tabHome: (s === 'home' || s === 'home-new') ? ink : muted, tabStudy: tab('study'), tabProfile: tab('profile'),
+      tabHomeBar: (s === 'home' || s === 'home-new') ? accent : 'transparent', tabStudyBar: tabBar('study'), tabProfileBar: tabBar('profile'),
+      banca: st.banca, padrao: st.padrao,
+      bancas: bancaList.map(b => ({ label: b, ...pill(b === st.banca), onClick: () => this.setState({ banca: b }) })),
+      padraoOpts: ['Porto', 'SOAP'].map(p => ({ label: p, ...seg(p === st.padrao), onClick: () => this.setState({ padrao: p }) })),
+      resTabs: [['anamnese', 'Anamnese'], ['hipoteses', 'Hipóteses'], ['medscore', 'Med-Score'], ['exame', 'Exame']].map(([k, label]) => ({
+        label, fg: s === k ? ink : muted, line: s === k ? ink : 'transparent', onClick: this.nav(k) })),
+      history: [
+        { title: 'Dor epigástrica', sub: 'Clínica médica · ontem', score: 72 },
+        { title: 'Febre e tosse produtiva', sub: 'Pneumologia · 11 out', score: 64 },
+        { title: 'Cefaleia recorrente', sub: 'Neurologia · 09 out', score: 58 },
+        { title: 'Puericultura 6 meses', sub: 'Pediatria · 07 out', score: 81 }
+      ].map(h => ({ ...h, bg: h.score >= 70 ? 'oklch(0.95 0.03 195)' : '#EDF0EE', fg: h.score >= 70 ? 'oklch(0.45 0.1 195)' : '#46545A' })),
+      timer: `${mm}:${ss}`, paused: st.paused, notPaused: !st.paused,
+      recStatus: st.paused ? 'Pausado' : 'Gravando',
+      togglePause: () => this.setState(p => ({ paused: !p.paused })),
+      wave: this.wave(), recDot: this.recDot(),
+      upWidth: st.upPct + '%', upLabel: st.upPct >= 100 ? 'pronto' : st.upPct + '%', upBtnBg: st.upPct >= 100 ? ink : '#8A9599',
+      specs: ['Clínica médica', 'Pediatria', 'Cirurgia', 'GO', 'Preventiva'].map(x => ({ label: x, ...pill(x === st.spec), onClick: () => this.setState({ spec: x }) })),
+      spinner: this.spinner(),
+      procSteps: procData.map(([label, sub], i) => {
+        const done = i < st.procStep, active = i === st.procStep;
+        return { label, sub: active ? 'em andamento…' : sub, mark: done ? '✓' : '', dotBg: done ? accent : '#FFFFFF', dotBorder: done ? accent : (active ? ink : line), fg: done || active ? ink : muted };
+      }),
+      anaSections: (st.padrao === 'Porto' ? porto : soap).map(([label, text]) => ({ label, text })),
+      copy: () => { this.setState({ copied: true }); clearTimeout(this.tc); this.tc = setTimeout(() => this.setState({ copied: false }), 1400); },
+      copyLabel: st.copied ? 'Copiado' : 'Copiar',
+      dx: dxData.map(([name, pct, flag, note], i) => ({ name, pct, flag, note, open: st.openDx === i, sign: st.openDx === i ? '–' : '+',
+        toggle: () => this.setState(p => ({ openDx: p.openDx === i ? -1 : i })) })),
+      ring: this.ring(), score: st.score,
+      checklist: checkData.map(([label, pts, done, tip], i) => ({ label, pts, dot: done ? accent : line, fg: done ? ink : muted, tip,
+        open: !done && st.openItem === i, toggle: () => this.setState(p => ({ openItem: p.openItem === i ? -1 : i })) })),
+      examGroups, examCount: `${checkedN} de ${total}`,
+      topics: tp.map(([label, v], i) => ({ label, pct: v + '%', color: i === 0 ? accent : ink })),
+      pearl: pearls[st.banca] || 'Esta banca repete temas clássicos: revise o tratamento empírico e os critérios de internação.',
+      nextTopics: [['Asma em adultos', '18%'], ['DPOC exacerbada', '14%'], ['Tromboembolismo pulmonar', '11%']].map(([label, pct], i) => ({ n: String(i + 1).padStart(2, '0'), label, pct })),
+      delBg: st.delAudio ? accent : '#DCE0DE', delJustify: st.delAudio ? 'flex-end' : 'flex-start',
+      toggleDelete: () => this.setState(p => ({ delAudio: !p.delAudio }))
+    };
+  }
+}
+</script>
+</body>
+</html>

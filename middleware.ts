@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SIGNED_COOKIE } from "@/lib/session/cookies";
 
 /** Rotas da área logada (route group `app/(app)`). */
-const PROTECTED_PREFIXES = ["/inicio", "/estudo", "/perfil", "/gravar", "/enviar", "/consultas"];
+const PROTECTED_PREFIXES = ["/inicio", "/nova", "/historico", "/estudo", "/perfil", "/gravar", "/enviar", "/consultas"];
 
 function startsWithAny(pathname: string, prefixes: string[]) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -48,6 +48,8 @@ export const config = {
     "/inicio/:path*",
     "/estudo/:path*",
     "/perfil/:path*",
+    "/nova/:path*",
+    "/historico/:path*",
     "/gravar/:path*",
     "/enviar/:path*",
     "/consultas/:path*",

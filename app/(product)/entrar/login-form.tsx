@@ -45,31 +45,39 @@ export function LoginForm() {
     }
   }
 
+  const inputClass = "h-[52px] rounded-[14px] border-[1.5px] border-line-strong bg-white px-4 text-base text-ink placeholder:text-tone-4 focus-visible:border-teal focus-visible:ring-0 focus-visible:ring-offset-0";
+
   return (
-    <form onSubmit={onSubmit} className="flex w-full flex-col gap-4" noValidate>
+    <form onSubmit={onSubmit} className="flex w-full flex-col gap-7" noValidate>
       {sessionExpired && (
-        <p role="status" className="rounded-2xl bg-muted px-4 py-3 text-sm">Sua sessão expirou. Entre novamente.</p>
+        <p role="status" className="rounded-[14px] bg-line-soft px-4 py-3 text-sm">Sua sessão expirou. Entre novamente.</p>
       )}
 
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        E-mail
-        <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
+      <div className="flex flex-col gap-4">
+        <label className="flex flex-col gap-2 text-sm font-bold">
+          E-mail
+          <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+        </label>
 
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        Senha
-        <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-      </label>
+        <label className="flex flex-col gap-2 text-sm font-bold">
+          Senha
+          <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+        </label>
 
-      {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+        {/* Ainda não há fluxo de recuperação de senha na API. */}
+        <p className="text-sm font-semibold text-tone-4">Esqueceu a senha? Fale com o suporte.</p>
+      </div>
 
-      <Button type="submit" size="block" disabled={submitting || !email || !password}>
-        {submitting ? "Entrando…" : "Entrar"}
-      </Button>
+      {error && <p role="alert" className="-mt-3 text-sm font-semibold text-danger">{error}</p>}
 
-      <p className="text-center text-sm text-muted-foreground">
-        Ainda não tem conta? <Link href="/cadastro" className="font-semibold text-signal underline underline-offset-2">Criar conta grátis</Link>
-      </p>
+      <div className="flex flex-col gap-1.5">
+        <Button type="submit" variant="ink" size="app-block" disabled={submitting || !email || !password}>
+          {submitting ? "Entrando…" : "Entrar"}
+        </Button>
+        <Button asChild variant="text" className="h-12 text-[15px]">
+          <Link href="/cadastro">Criar conta</Link>
+        </Button>
+      </div>
     </form>
   );
 }

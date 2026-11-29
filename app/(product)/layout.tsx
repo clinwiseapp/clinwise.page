@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/**
+ * O app segue o handoff de design (docs/design_handoff_clinwise_app): Manrope, fundo paper e
+ * só tema claro. As cores são fixas, então o tema escuro da landing não chega aqui.
+ */
 export default function ProductLayout({ children }: { children: React.ReactNode }) {
-  return <AppProviders>{children}</AppProviders>;
+  return (
+    <div className="app-root min-h-dvh bg-paper font-app text-ink [color-scheme:light]">
+      <AppProviders>{children}</AppProviders>
+    </div>
+  );
 }
